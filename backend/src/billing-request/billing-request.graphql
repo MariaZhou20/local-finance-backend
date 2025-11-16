@@ -1,0 +1,81 @@
+input CustomBillingRequestCreateInput {
+  jobCode: String!
+  isDraft: Boolean!
+  isFinal: Boolean!
+  language: Language!
+  JobFees: [ID]
+  remark: String
+  billingAddress: String!
+  contactNo: String!
+  contactPerson: String!
+}
+
+input CustomBillingRequestUpdateInput {
+  isDraft: BoolFieldUpdateOperationsInput
+  isFinal: BoolFieldUpdateOperationsInput
+  issueTaxInvoice: BoolFieldUpdateOperationsInput
+  language: Language
+  JobFees: [ID]
+  remark: NullableStringFieldUpdateOperationsInput
+  billingAmountForDisbursement: NullableFloatFieldUpdateOperationsInput
+  currencyChange: Currency
+  Disbursements: [ID]
+  disbursementDescriptions: BillingRequestUpdatedisbursementDescriptionsInput
+  billingAddress: StringFieldUpdateOperationsInput
+  contactNo: StringFieldUpdateOperationsInput
+  contactPerson: StringFieldUpdateOperationsInput
+}
+
+input ApproveBillingRequestInput {
+  id: ID!
+  approve: Boolean!
+  remark: String
+  updatedAt: DateTime!
+}
+
+type BillingRequestTableData {
+  id: ID!
+  billingRequestCode: String!
+  jobId: String!
+  status: BillingRequestStatus!
+  jobCode: String!
+  engagementPartyName: String!
+  billingStages: [Int]
+  isFinal: Boolean!
+  invoiceNo: String
+  amount: Float
+  updatedAt: DateTime!
+  outstandingAmount: Float
+  createdByUserEmail: String!
+}
+
+input BillingRequestDateFromToInput {
+  from: DateTime
+  to: DateTime
+}
+
+type GetBillingRequestTableResults {
+  data: [BillingRequestTableData!]!
+  totalRecords: Int!
+}
+
+extend type BillingRequest {
+  accumulatedDisbursementClaimedByStaff: Float
+  accumulatedDisbursementClaimedToClient: Float
+  accumulatedDisbursementIssuedToClient: Float
+  jobFeesAmount: Float
+  vatAmount: Float
+}
+
+type Query {
+  getBillingRequestTable(data: GetTableArgs): GetBillingRequestTableResults!
+}
+
+extend type Mutation {
+  createOneBillingRequest(data: CustomBillingRequestCreateInput!): BillingRequest!
+  updateOneBillingRequest(
+    where: BillingRequestWhereUniqueInput!
+    data: CustomBillingRequestUpdateInput!
+  ): BillingRequest!
+  approveBillingRequest(data: ApproveBillingRequestInput!): BillingRequest!
+}

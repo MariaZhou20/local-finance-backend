@@ -1,0 +1,37 @@
+query GetInternalJobCode($where: InternalJobCodeWhereUniqueInput!) {
+  getInternalJobCode(where: $where) {
+    jobDescription
+    manhours {
+      User {
+        email
+      }
+    }
+  }
+}
+
+query GetInternalJobCodes($where: InternalJobCodeWhereInput) {
+  getInternalJobCodes(where: $where) {
+    jobDescription
+    jobCode
+    teamRoles
+  }
+}
+
+query GetInternalJobCodeDropDownOptions(
+  $email: String!
+  $where: InternalJobCodeWhereInput
+  $orderBy: [InternalJobCodeOrderByWithRelationInput!]
+  $take: Int
+  $skip: Int
+) {
+  getInternalJobCodeDropDownOptions(
+    email: $email
+    where: $where
+    orderBy: $orderBy
+    take: $take
+    skip: $skip
+  ) {
+    jobCode
+    jobName
+  }
+}

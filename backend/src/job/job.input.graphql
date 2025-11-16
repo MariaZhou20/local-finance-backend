@@ -1,0 +1,439 @@
+input CustomJobInput {
+  Contacts: [CustomJobContactInput!]!
+  currency: Currency!
+  defaultBillingLanguage: Language!
+  recurrence: RecurrenceStatus
+  description: String!
+  disbursementCapacity: Float
+  endDate: DateTime!
+  engagementPartyAuditor: String!
+  engagementPartyCategory: String!
+  engagementPartyCode: String!
+  engagementPartyIndustry: String!
+  engagementPartyIsGovOwned: Boolean!
+  engagementPartyName: String!
+  engagementPartyReportingGaap: String!
+  engagementPartyStockCode: String!
+  folderName: String!
+  internalDeadLine: DateTime
+  noNeedAutoGenerateFirstBilling: Boolean!
+  isAcceptUndueHospitality: Boolean!
+  isAttention: Boolean!
+  isBadClient: Boolean!
+  isBenefitConflict: Boolean!
+  isDisbursementInclusive: Boolean!
+  isDisbursementCapacityDefault: Boolean!
+  isFeeCharged: Boolean!
+  isIndependenceAffected: Boolean!
+  isIndicationsNotEnoughResource: Boolean!
+  isLegalOrRegulatoryActions: Boolean!
+  isLitigationTeamClient: Boolean!
+  isPotentialConflicts: Boolean!
+  isRelationTeamClient: Boolean!
+  isReputationAffect: Boolean!
+  isResourceRequirements: Boolean!
+  isSufficientResources: Boolean!
+  isVatInclusive: Boolean!
+  JobFees: [CustomJobJobFeeInput!]! #modified
+  JobPartner: CustomJobJobPartnerInput! #modified
+  JobMembers: [CustomJobJobMemberInput!]! #modified
+  JobMics: [CustomCreateJobJobMicInput!]! #modified
+  elRefCode: String!
+  signedEngagementLetter: Upload
+  engagementLetterSignDate: DateTime
+  recoveryRate: Float
+  startDate: DateTime!
+  ScopeOfWorks: [CustomJobScopeOfWorkInput!]! #modified
+  type: JobType!
+  isMbp: Boolean!
+  companyName: CompanyName
+  vatValue: Float
+}
+
+input CustomJobJobPartnerInput {
+  email: String!
+}
+
+input CustomJobJobMemberInput {
+  proposedHours: Float!
+  email: String!
+  responsibleMicEmail: String!
+}
+
+input CustomJobJobFeeInput {
+  amount: Float!
+  billingStage: Int!
+}
+
+input CustomCreateJobJobMicInput {
+  allocation: Float!
+  isPrimary: Boolean!
+  proposedHours: Float!
+  email: String!
+}
+
+input CustomUpdateJobJobMicMutationInput {
+  allocation: Float
+  isPrimary: Boolean
+  proposedHours: Float
+  email: String
+}
+
+input CustomJobContactInput {
+  address: String!
+  isBillingContact: Boolean!
+  isMainContact: Boolean!
+  name: String!
+  phone: String!
+}
+
+input CustomJobScopeOfWorkInput {
+  descriptionOfEngagements: [String!]
+  purposes: [String!]
+  valuationDates: CustomCreateUpdateDeleteDateRangeInput
+}
+
+input DateRangeInput {
+  startDate: DateTime!
+  endDate: DateTime!
+}
+
+input CustomUpdateJobJobContactInput {
+  where: ContactWhereUniqueInput!
+  data: CustomJobContactInput!
+}
+
+input CustomCreateUpdateDeleteJobJobContactInput {
+  create: [CustomJobContactInput!]
+  update: [CustomUpdateJobJobContactInput!]
+  delete: [ContactWhereUniqueInput!]
+}
+
+input CustomUpdateJobJobMemberInput {
+  where: JobMemberWhereUniqueInput!
+  data: CustomJobJobMemberInput!
+}
+
+input CustomCreateUpdateDeleteJobJobMemberInput {
+  create: [CustomJobJobMemberInput!]
+  update: [CustomUpdateJobJobMemberInput!]
+  delete: [JobMemberWhereUniqueInput!]
+}
+
+input CustomUpdateJobJobMicInput {
+  where: JobMicWhereUniqueInput!
+  data: CustomUpdateJobJobMicMutationInput!
+}
+
+input CustomCreateUpdateDeleteJobJobMicInput {
+  create: [CustomCreateJobJobMicInput!]
+  update: [CustomUpdateJobJobMicInput!]
+  delete: [JobMicWhereUniqueInput!]
+}
+
+input JobFeeAmountInput {
+  amount: Float!
+  billingStage: Int!
+}
+
+input CustomUpdateJobJobFeeInput {
+  where: JobFeeWhereUniqueInput!
+  data: JobFeeAmountInput!
+}
+
+input CustomUpsertJobJobFeeInput {
+  create: [CustomJobJobFeeInput!]
+  update: [CustomUpdateJobJobFeeInput!]
+  delete: [JobFeeWhereUniqueInput!]
+}
+
+input CustomUpdateJobScopeOfWorkInput {
+  where: ScopeOfWorkWhereUniqueInput!
+  data: CustomJobScopeOfWorkInput!
+}
+
+input CustomCreateUpdateDeleteJobScopeOfWorkInput {
+  create: [CustomJobScopeOfWorkInput!]
+  update: [CustomUpdateJobScopeOfWorkInput!]
+  delete: [ScopeOfWorkWhereUniqueInput!]
+}
+
+input CustomUpdateDateRangeInput {
+  where: DateRangeWhereUniqueInput!
+  data: DateRangeInput!
+}
+
+input CustomCreateUpdateDeleteDateRangeInput {
+  create: [DateRangeInput!]
+}
+
+input CustomJobUpdateInput {
+  Contacts: CustomCreateUpdateDeleteJobJobContactInput
+  currency: EnumCurrencyFieldUpdateOperationsInput
+  defaultBillingLanguage: EnumLanguageFieldUpdateOperationsInput
+  recurrence: RecurrenceStatus
+  description: StringFieldUpdateOperationsInput
+  disbursementCapacity: FloatFieldUpdateOperationsInput
+  endDate: DateTimeFieldUpdateOperationsInput
+  engagementPartyAuditor: StringFieldUpdateOperationsInput
+  engagementPartyCategory: StringFieldUpdateOperationsInput
+  engagementPartyCode: StringFieldUpdateOperationsInput
+  engagementPartyIndustry: StringFieldUpdateOperationsInput
+  engagementPartyIsGovOwned: BoolFieldUpdateOperationsInput
+  engagementPartyName: StringFieldUpdateOperationsInput
+  engagementPartyReportingGaap: StringFieldUpdateOperationsInput
+  engagementPartyStockCode: StringFieldUpdateOperationsInput
+  folderName: StringFieldUpdateOperationsInput
+  internalDeadLine: DateTimeFieldUpdateOperationsInput
+  noNeedAutoGenerateFirstBilling: BoolFieldUpdateOperationsInput
+  isAcceptUndueHospitality: BoolFieldUpdateOperationsInput
+  isAttention: BoolFieldUpdateOperationsInput
+  isBadClient: BoolFieldUpdateOperationsInput
+  isBenefitConflict: BoolFieldUpdateOperationsInput
+  isDisbursementInclusive: BoolFieldUpdateOperationsInput
+  isDisbursementCapacityDefault: BoolFieldUpdateOperationsInput
+  isFeeCharged: BoolFieldUpdateOperationsInput
+  isIndependenceAffected: BoolFieldUpdateOperationsInput
+  isIndicationsNotEnoughResource: BoolFieldUpdateOperationsInput
+  isLegalOrRegulatoryActions: BoolFieldUpdateOperationsInput
+  isLitigationTeamClient: BoolFieldUpdateOperationsInput
+  isPotentialConflicts: BoolFieldUpdateOperationsInput
+  isRelationTeamClient: BoolFieldUpdateOperationsInput
+  isReputationAffect: BoolFieldUpdateOperationsInput
+  isResourceRequirements: BoolFieldUpdateOperationsInput
+  isSufficientResources: BoolFieldUpdateOperationsInput
+  isVatInclusive: BoolFieldUpdateOperationsInput
+  JobFees: CustomUpsertJobJobFeeInput
+  JobPartner: CustomJobJobPartnerInput
+  JobMembers: CustomCreateUpdateDeleteJobJobMemberInput
+  JobMics: CustomCreateUpdateDeleteJobJobMicInput
+  progress: EnumJobProgressFieldUpdateOperationsInput
+  engagementLetterSignDate: DateTimeFieldUpdateOperationsInput
+  recoveryRate: NullableFloatFieldUpdateOperationsInput
+  startDate: DateTimeFieldUpdateOperationsInput
+  ScopeOfWorks: CustomCreateUpdateDeleteJobScopeOfWorkInput
+  type: EnumJobTypeFieldUpdateOperationsInput
+  vatValue: FloatFieldUpdateOperationsInput
+}
+
+input CustomJobCommentCreateInput {
+  comment: String!
+}
+
+input JobClosingFormFileDTO {
+  id: String
+  file: Upload
+  type: JobClosingFormFileType!
+  isNew: Boolean!
+  isDelete: Boolean!
+}
+
+input CustomJobClosingCreateInput {
+  jobCode: String!
+  jobType: JobType!
+  endDate: DateTime!
+  type: JobCloseType!
+  terminationReason: String
+  files: [JobClosingFormFileDTO]
+  noFileReason: String
+  bvJobReportSignOffData: CustomBvJobReportSignOffUpsertInput
+  cpvJobReportSignOffData: CustomCpvJobReportSignOffUpsertInput
+  icJobReportSignOffData: CustomIcJobReportSignOffUpsertInput
+  faJobReportSignOffData: CustomFaJobReportSignOffUpsertInput
+  OverseasFields: CustomJobClosingOverseasFieldsInput
+}
+
+input CustomJobClosingUpdateInput {
+  jobCode: String!
+  jobType: JobType!
+  endDate: DateTime!
+  type: JobCloseType!
+  terminationReason: StringFieldUpdateOperationsInput
+  files: [JobClosingFormFileDTO]
+  noFileReason: StringFieldUpdateOperationsInput
+  bvJobReportSignOffData: CustomBvJobReportSignOffUpsertInput
+  cpvJobReportSignOffData: CustomCpvJobReportSignOffUpsertInput
+  icJobReportSignOffData: CustomIcJobReportSignOffUpsertInput
+  faJobReportSignOffData: CustomFaJobReportSignOffUpsertInput
+  OverseasFields: CustomJobClosingOverseasFieldsInput
+}
+
+input CustomJobClosingApprovalInput {
+  approvalStatus: ApprovalStatus!
+  recurrenceStatus: RecurrenceStatus
+}
+
+input JobFilesInput {
+  signedEngagementLetter: Upload
+  royaltyRatingSupport: Upload
+  draftReport: Upload
+  draftModel: Upload
+  finalPptReport: Upload
+  finalSignedReport: Upload
+  finalExcelModel: Upload
+  annex: Upload
+}
+
+input CustomBvJobReportSignOffUpsertInput {
+  hasEngagementAgreement: YesNoNA!
+  hasAddendum: YesNoNA!
+  hasNonDisclosureAgreement: YesNoNA!
+  hasManagementRepresentationLetter: YesNoNA!
+  hasConsentLetter: YesNoNA!
+  otherAgreements: String
+  hasInvoices: YesNoNA!
+  hasInformationRequestList: YesNoNA!
+  hasQuestionsList: YesNoNA!
+  otherCorrespondenceWithClient: String
+  hasAuditQueriesAndReplies: YesNoNA!
+  hasFinancialDueDiligenceQuestionsListAndReplies: YesNoNA!
+  hasHkexQueriesAndReplies: YesNoNA!
+  otherCorrespondenceWithOtherProfessionalParties: String
+  hasHistoricalFinancials: YesNoNA!
+  hasFinancialsDueDiligenceReport: YesNoNA!
+  hasFinancialProjections: YesNoNA!
+  hasSharePurchaseAgreements: YesNoNA!
+  hasShareholdersAgreements: YesNoNA!
+  hasMemorandumAndArticlesOfAssociation: YesNoNA!
+  otherAgreementsInformationProvidedByClient: String
+  hasCapTable: YesNoNA!
+  hasDetailsOfEsograntedAndSampleGrantLetter: YesNoNA!
+  hasModel: YesNoNA!
+  hasReport: YesNoNA!
+  hasWacc: YesNoNA!
+  hasMultipleAnalysis: YesNoNA!
+  hasCreditRating: YesNoNA!
+  hasBondYield: YesNoNA!
+  hasVolatility: YesNoNA!
+  hasRiskFreeRate: YesNoNA!
+  hasExchangeRate: YesNoNA!
+  hasComparableTransactionsResearch: YesNoNA!
+  hasRoyaltyRateResearch: YesNoNA!
+  otherSupporting: String
+  otherDocuments: String
+}
+
+input CustomCpvJobReportSignOffUpsertInput {
+  hasEngagementAgreement: YesNoNA!
+  hasAddendum: YesNoNA!
+  hasNonDisclosureAgreement: YesNoNA!
+  hasEconomicBehaviorDocuments: YesNoNA!
+  hasLetterOfCommitmentFromTheEngagingParty: YesNoNA!
+  hasLetterOfCommitmentFromTheTarget: YesNoNA!
+  hasDescriptionAndElaborations: YesNoNA!
+  hasLetterOfStatementForIllustration: YesNoNA!
+  hasChinaAppraisalSocietyAcknowledgement: YesNoNA!
+  hasRegulatoryAuthoritiesAndStockExchangeQueriesAndReplies: YesNoNA!
+  hasWorkpaperAdministration: YesNoNA!
+  hasWorkpaperExecution: YesNoNA!
+  otherGeneralAdministration: String
+  hasInvoices: YesNoNA!
+  hasInformationRequestList: YesNoNA!
+  hasQuestionsList: YesNoNA!
+  otherCorrespondenceWithClient: String
+  hasAuditQueriesAndReplies: YesNoNA!
+  hasFinancialDueDiligenceQuestionsListAndReplies: YesNoNA!
+  otherCorrespondenceWithOtherProfessionalParties: String
+  hasrticlesOfAssociation: YesNoNA!
+  hasInvestmentAgreementOrSharePurchaseAgreement: YesNoNA!
+  hasShareholderStructure: YesNoNA!
+  hasAuditReport: YesNoNA!
+  hasHistoricalFinancials: YesNoNA!
+  hasDueDiligenceReports: YesNoNA!
+  hasFinancialProjections: YesNoNA!
+  hasSharePurchaseAgreements: YesNoNA!
+  hasShareholdersAgreements: YesNoNA!
+  hasMemorandumAndArticlesOfAssociation: YesNoNA!
+  otherAgreementsInformationProvidedByClient: String
+  hasCapTable: YesNoNA!
+  hasDetailsOfEsograntedAndSampleGrantLetter: YesNoNA!
+  hasOwnershipCertificates: YesNoNA!
+  hasPurchaseAgreementOrInvoice: YesNoNA!
+  hasModel: YesNoNA!
+  hasReport: YesNoNA!
+  hasWacc: YesNoNA!
+  hasMultipleAnalysis: YesNoNA!
+  hasCreditRating: YesNoNA!
+  hasBondYield: YesNoNA!
+  hasVolatility: YesNoNA!
+  hasRiskFreeRate: YesNoNA!
+  hasExchangeRate: YesNoNA!
+  hasComparableTransactionsResearch: YesNoNA!
+  hasRoyaltyRateResearch: YesNoNA!
+  hasConfirmationLetterBank: YesNoNA!
+  hasConfirmationLetterArApOrOpEtc: YesNoNA!
+  otherSupporting: String
+  otherDocuments: String
+}
+
+input CustomIcJobReportSignOffUpsertInput {
+  hasEngagementAgreement: YesNoNA!
+  hasAddendum: YesNoNA!
+  hasNonDisclosureAgreement: YesNoNA!
+  hasManagementRepresentationLetter: YesNoNA!
+  hasConsentLetter: YesNoNA!
+  otherAgreements: String
+  hasInvoices: YesNoNA!
+  hasDocumentRequestList: YesNoNA!
+  hasInterviewQuestionsList: YesNoNA!
+  otherCorrespondenceWithClient: String
+  hasQueriesAndRepliesOnEngagementAgreement: YesNoNA!
+  hasQueriesAndRepliesOnReport: YesNoNA!
+  hasHkexQueriesAndReplies: YesNoNA!
+  hasSfcQueriesAndReplies: YesNoNA!
+  otherCorrespondenceWithOtherProfessionalParties: String
+  hasWalkthroughDocuments: YesNoNA!
+  hasTestingSamples: YesNoNA!
+  hasWorkGroupList: YesNoNA!
+  hasWorkTimetable: YesNoNA!
+  hasallPartiesNoCommentEmail: YesNoNA!
+  hasReport: YesNoNA!
+  otherDocuments: String
+}
+
+input CustomFaJobReportSignOffUpsertInput {
+  hasEngagementAgreement: YesNoNA!
+  hasAddendum: YesNoNA!
+  hasNonDisclosureAgreement: YesNoNA!
+  hasPitchbookOrQuotationOrCredential: YesNoNA!
+  hasFaServiceRequestForm: YesNoNA!
+  otherAgreements: String
+  hasInvoices: YesNoNA!
+  hasInformationRequestList: YesNoNA!
+  hasQuestionsList: YesNoNA!
+  otherCorrespondenceWithClient: String
+  hasAuditQueriesAndReplies: YesNoNA!
+  hasSponsorOrIfaDueDiligenceQuestionsListAndReplies: YesNoNA!
+  hasHkexOrSfcQueriesAndReplies: YesNoNA!
+  otherCorrespondenceWithOtherProfessionalParties: String
+  hasLandAndBuildingTitleDocuments: YesNoNA!
+  hasFixedAssetRegister: YesNoNA!
+  hasSaleAndPurchaseAgreeements: YesNoNA!
+  hasFloorPlanAndSitePlan: YesNoNA!
+  hasRentRollAndTenancyAgreeements: YesNoNA!
+  hasPropertiesPhotos: YesNoNA!
+  hasFinancialStatements: YesNoNA!
+  hasFinancialProjectionsDCF: YesNoNA!
+  hasLegalOpinionIpoOrCircular: YesNoNA!
+  otherInformationProvidedByClient: String
+  hasModel: YesNoNA!
+  hasReport: YesNoNA!
+  hasYield: YesNoNA!
+  hasComparables: YesNoNA!
+  hasCostReport: YesNoNA!
+  hasOtherResearchReports: YesNoNA!
+  hasLandSearchHkProperties: YesNoNA!
+  hasIndex: YesNoNA!
+  otherSupporting: String
+  hasMGCFDocuments: YesNoNA!
+  hasExpertConfirmation: YesNoNA!
+  hasValuerConsentLetter: YesNoNA!
+  otherDocumentsForIpoOrCircular: String
+  otherDocuments: String
+}
+
+input CustomJobClosingOverseasFieldsInput {
+  valuationSubjectName: String!
+  valuationSubjectDescription: String!
+  highlights: String!
+}

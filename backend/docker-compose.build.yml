@@ -1,0 +1,10 @@
+version: "3"
+
+services:
+  job-backend:
+    image: ghcr.io/avaval/finance/job-backend:2.21.20
+    platform: linux/amd64
+    build:
+      context: .
+      args:
+        auth_token: ${AUTH_TOKEN}

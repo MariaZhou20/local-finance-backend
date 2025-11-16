@@ -1,0 +1,234 @@
+extend type Query {
+  getJobsTable(data: GetTableArgs!): GetJobsTableResults!
+  allJobs: [Job!]!
+  getIsAllJobFeeSettled(where: JobWhereUniqueInput!): Boolean!
+  getIsFinalReportSigned(where: JobWhereUniqueInput!): Boolean!
+  getBvJobReportSignOffByJobId(jobId: String!): BvJobReportSignOff!
+  getCpvJobReportSignOffByJobId(jobId: String!): CpvJobReportSignOff!
+  getIcJobReportSignOffByJobId(jobId: String!): IcJobReportSignOff!
+  getFaJobReportSignOffByJobId(jobId: String!): FaJobReportSignOff!
+}
+
+extend type Mutation {
+  addComment(where: JobWhereUniqueInput!, data: CustomJobCommentCreateInput!): JobComment!
+  closeJob(where: JobWhereUniqueInput!, data: CustomJobClosingCreateInput!): Boolean!
+  updateJobClosing(where: JobWhereUniqueInput!, data: CustomJobClosingUpdateInput!): Boolean!
+  approveJobClosing(
+    where: JobClosingApprovalWhereUniqueInput!
+    jobId: String!
+    data: CustomJobClosingApprovalInput!
+  ): Boolean!
+  createJob(data: CustomJobInput): Job!
+  updateJob(where: JobWhereUniqueInput!, data: CustomJobUpdateInput!): Job!
+  updateJobFiles(where: JobWhereUniqueInput!, files: JobFilesInput!): JobFiles!
+  applyOrRemoveScopeOfWorkCode(where: ScopeOfWorkWhereUniqueInput!): ScopeOfWork!
+  updateJobStatus(where: JobWhereUniqueInput!, status: JobStatus!): Job!
+  upsertBvJobReportSignOffByJobId(
+    jobId: String!
+    data: CustomBvJobReportSignOffUpsertInput!
+  ): BvJobReportSignOff!
+  upsertCpvJobReportSignOffByJobId(
+    jobId: String!
+    data: CustomCpvJobReportSignOffUpsertInput!
+  ): CpvJobReportSignOff!
+  upsertIcJobReportSignOffByJobId(
+    jobId: String!
+    data: CustomIcJobReportSignOffUpsertInput!
+  ): IcJobReportSignOff!
+  upsertFaJobReportSignOffByJobId(
+    jobId: String!
+    data: CustomFaJobReportSignOffUpsertInput!
+  ): FaJobReportSignOff!
+  setJobStatusPendingToClose(where: JobWhereUniqueInput!): Boolean!
+  localhostReplaceJobClosingForm(fileId: ID!, file: Upload!): Boolean!
+}
+
+type GetJobsTableResults {
+  data: [JobTableData]!
+  totalRecords: Int!
+}
+
+type JobTableData {
+  id: String!
+  status: JobStatus!
+  type: JobType!
+  progress: JobProgress!
+  code: String!
+  elRefCode: String!
+  engagementPartyName: String!
+  descriptionOfEngagements: [String!]!
+  folderName: String!
+  micNames: [String!]!
+  updatedAt: String!
+  createdAt: String!
+  isNoDraft: Boolean!
+}
+
+type JobFiles {
+  signedEngagementLetter: File
+  royaltyRatingSupport: File
+  draftReport: File
+  draftModel: File
+  finalPptReport: File
+  finalSignedReport: File
+  finalExcelModel: File
+  annex: File
+}
+
+type BvJobReportSignOff {
+  hasEngagementAgreement: YesNoNA!
+  hasAddendum: YesNoNA!
+  hasNonDisclosureAgreement: YesNoNA!
+  hasManagementRepresentationLetter: YesNoNA!
+  hasConsentLetter: YesNoNA!
+  otherAgreements: String
+  hasInvoices: YesNoNA!
+  hasInformationRequestList: YesNoNA!
+  hasQuestionsList: YesNoNA!
+  otherCorrespondenceWithClient: String
+  hasAuditQueriesAndReplies: YesNoNA!
+  hasFinancialDueDiligenceQuestionsListAndReplies: YesNoNA!
+  hasHkexQueriesAndReplies: YesNoNA!
+  otherCorrespondenceWithOtherProfessionalParties: String
+  hasHistoricalFinancials: YesNoNA!
+  hasFinancialsDueDiligenceReport: YesNoNA!
+  hasFinancialProjections: YesNoNA!
+  hasSharePurchaseAgreements: YesNoNA!
+  hasShareholdersAgreements: YesNoNA!
+  hasMemorandumAndArticlesOfAssociation: YesNoNA!
+  otherAgreementsInformationProvidedByClient: String
+  hasCapTable: YesNoNA!
+  hasDetailsOfEsograntedAndSampleGrantLetter: YesNoNA!
+  hasModel: YesNoNA!
+  hasReport: YesNoNA!
+  hasWacc: YesNoNA!
+  hasMultipleAnalysis: YesNoNA!
+  hasCreditRating: YesNoNA!
+  hasBondYield: YesNoNA!
+  hasVolatility: YesNoNA!
+  hasRiskFreeRate: YesNoNA!
+  hasExchangeRate: YesNoNA!
+  hasComparableTransactionsResearch: YesNoNA!
+  hasRoyaltyRateResearch: YesNoNA!
+  otherSupporting: String
+  otherDocuments: String
+}
+
+type CpvJobReportSignOff {
+  hasEngagementAgreement: YesNoNA!
+  hasAddendum: YesNoNA!
+  hasNonDisclosureAgreement: YesNoNA!
+  hasEconomicBehaviorDocuments: YesNoNA!
+  hasLetterOfCommitmentFromTheEngagingParty: YesNoNA!
+  hasLetterOfCommitmentFromTheTarget: YesNoNA!
+  hasDescriptionAndElaborations: YesNoNA!
+  hasLetterOfStatementForIllustration: YesNoNA!
+  hasChinaAppraisalSocietyAcknowledgement: YesNoNA!
+  hasRegulatoryAuthoritiesAndStockExchangeQueriesAndReplies: YesNoNA!
+  hasWorkpaperAdministration: YesNoNA!
+  hasWorkpaperExecution: YesNoNA!
+  otherGeneralAdministration: String
+  hasInvoices: YesNoNA!
+  hasInformationRequestList: YesNoNA!
+  hasQuestionsList: YesNoNA!
+  otherCorrespondenceWithClient: String
+  hasAuditQueriesAndReplies: YesNoNA!
+  hasFinancialDueDiligenceQuestionsListAndReplies: YesNoNA!
+  otherCorrespondenceWithOtherProfessionalParties: String
+  hasrticlesOfAssociation: YesNoNA!
+  hasInvestmentAgreementOrSharePurchaseAgreement: YesNoNA!
+  hasShareholderStructure: YesNoNA!
+  hasAuditReport: YesNoNA!
+  hasHistoricalFinancials: YesNoNA!
+  hasDueDiligenceReports: YesNoNA!
+  hasFinancialProjections: YesNoNA!
+  hasSharePurchaseAgreements: YesNoNA!
+  hasShareholdersAgreements: YesNoNA!
+  hasMemorandumAndArticlesOfAssociation: YesNoNA!
+  otherAgreementsInformationProvidedByClient: String
+  hasCapTable: YesNoNA!
+  hasDetailsOfEsograntedAndSampleGrantLetter: YesNoNA!
+  hasOwnershipCertificates: YesNoNA!
+  hasPurchaseAgreementOrInvoice: YesNoNA!
+  hasModel: YesNoNA!
+  hasReport: YesNoNA!
+  hasWacc: YesNoNA!
+  hasMultipleAnalysis: YesNoNA!
+  hasCreditRating: YesNoNA!
+  hasBondYield: YesNoNA!
+  hasVolatility: YesNoNA!
+  hasRiskFreeRate: YesNoNA!
+  hasExchangeRate: YesNoNA!
+  hasComparableTransactionsResearch: YesNoNA!
+  hasRoyaltyRateResearch: YesNoNA!
+  hasConfirmationLetterBank: YesNoNA!
+  hasConfirmationLetterArApOrOpEtc: YesNoNA!
+  otherSupporting: String
+  otherDocuments: String
+}
+
+type IcJobReportSignOff {
+  hasEngagementAgreement: YesNoNA!
+  hasAddendum: YesNoNA!
+  hasNonDisclosureAgreement: YesNoNA!
+  hasManagementRepresentationLetter: YesNoNA!
+  hasConsentLetter: YesNoNA!
+  otherAgreements: String
+  hasInvoices: YesNoNA!
+  hasDocumentRequestList: YesNoNA!
+  hasInterviewQuestionsList: YesNoNA!
+  otherCorrespondenceWithClient: String
+  hasQueriesAndRepliesOnEngagementAgreement: YesNoNA!
+  hasQueriesAndRepliesOnReport: YesNoNA!
+  hasHkexQueriesAndReplies: YesNoNA!
+  hasSfcQueriesAndReplies: YesNoNA!
+  otherCorrespondenceWithOtherProfessionalParties: String
+  hasWalkthroughDocuments: YesNoNA!
+  hasTestingSamples: YesNoNA!
+  hasWorkGroupList: YesNoNA!
+  hasWorkTimetable: YesNoNA!
+  hasallPartiesNoCommentEmail: YesNoNA!
+  hasReport: YesNoNA!
+  otherDocuments: String
+}
+
+type FaJobReportSignOff {
+  hasEngagementAgreement: YesNoNA!
+  hasAddendum: YesNoNA!
+  hasNonDisclosureAgreement: YesNoNA!
+  hasPitchbookOrQuotationOrCredential: YesNoNA!
+  hasFaServiceRequestForm: YesNoNA!
+  otherAgreements: String
+  hasInvoices: YesNoNA!
+  hasInformationRequestList: YesNoNA!
+  hasQuestionsList: YesNoNA!
+  otherCorrespondenceWithClient: String
+  hasAuditQueriesAndReplies: YesNoNA!
+  hasSponsorOrIfaDueDiligenceQuestionsListAndReplies: YesNoNA!
+  hasHkexOrSfcQueriesAndReplies: YesNoNA!
+  otherCorrespondenceWithOtherProfessionalParties: String
+  hasLandAndBuildingTitleDocuments: YesNoNA!
+  hasFixedAssetRegister: YesNoNA!
+  hasSaleAndPurchaseAgreeements: YesNoNA!
+  hasFloorPlanAndSitePlan: YesNoNA!
+  hasRentRollAndTenancyAgreeements: YesNoNA!
+  hasPropertiesPhotos: YesNoNA!
+  hasFinancialStatements: YesNoNA!
+  hasFinancialProjectionsDCF: YesNoNA!
+  hasLegalOpinionIpoOrCircular: YesNoNA!
+  otherInformationProvidedByClient: String
+  hasModel: YesNoNA!
+  hasReport: YesNoNA!
+  hasYield: YesNoNA!
+  hasComparables: YesNoNA!
+  hasCostReport: YesNoNA!
+  hasOtherResearchReports: YesNoNA!
+  hasLandSearchHkProperties: YesNoNA!
+  hasIndex: YesNoNA!
+  otherSupporting: String
+  hasMGCFDocuments: YesNoNA!
+  hasExpertConfirmation: YesNoNA!
+  hasValuerConsentLetter: YesNoNA!
+  otherDocumentsForIpoOrCircular: String
+  otherDocuments: String
+}

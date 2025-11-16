@@ -1,0 +1,67 @@
+schema: ""
+extensions:
+  codegen:
+    overwrite: true
+    config:
+      emitLegacyCommonJSImports: false,
+      skipTypename: true
+      scalars:
+        DateTime: string
+        DateTimeISO: string
+    generates:
+      src/graphql-definition.ts:
+        schema: "src/**/*.graphql"
+        plugins:
+          - typescript
+          - typescript-operations
+        config:
+          namingConvention:
+            fieldNames: keep
+            enumValues: keep
+      src/api/generated/resource-sdk.ts:
+        documents: "src/api/graphql/resource/**/*.graphql"
+        # schema: "http://localhost.avaval.com:4999/graphql"
+        schema: "http://resource.api.uat.avaval.com/graphql"
+        plugins:
+          - typescript
+          - typescript-operations
+          - typescript-graphql-request
+      src/api/generated/crm-sdk.ts:
+        documents: "src/api/graphql/crm/**/*.graphql"
+        schema: "http://crm.api.uat.avaval.com/graphql"
+        plugins:
+          - typescript
+          - typescript-operations
+          - typescript-graphql-request
+      src/api/generated/internal-job-code-sdk.ts:
+        documents: "src/api/graphql/internal-job-code/**/*.graphql"
+        schema: "http://admin.api.uat.avaval.com/internal-job-code/graphql"
+        plugins:
+          - typescript
+          - typescript-operations
+          - typescript-graphql-request
+      src/api/generated/timesheet-sdk.ts:
+        documents: "src/api/graphql/timesheet/**/*.graphql"
+        schema: "http://timesheet.api.uat.avaval.com/graphql"
+        plugins:
+          - typescript
+          - typescript-operations
+          - typescript-graphql-request
+      src/api/generated/engagement-letter-sdk.ts:
+        documents: "src/api/graphql/engagement-letter/**/*.graphql"
+        schema: "http://el.api.uat.avaval.com/graphql"
+        plugins:
+          - typescript
+          - typescript-operations
+          - typescript-graphql-request
+      # src/api/generated/ms-graph-helper-sdk.ts:
+      #   documents: "src/api/graphql/ms-graph-helper/**/*.graphql"
+      #   schema: "http://msgraph.api.uat.avaval.com/graphql"
+      #   plugins:
+      #     - typescript
+      #     - typescript-operations
+      #     - typescript-graphql-request
+    hooks:
+      afterAllFileWrite:
+        # - pnpm dlx replace "graphql-request/build/cjs/types" "node_modules/graphql-request/build/cjs/types.js"
+        - pnpm dlx replace "import gql from" "import { gql } from"

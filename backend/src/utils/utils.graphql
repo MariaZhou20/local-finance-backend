@@ -1,0 +1,7 @@
+input GetTableArgs {
+  filters: [Filter]
+  sortBy: [SortBy]
+  limit: Int!
+  offset: Int!
+  globalSearch: String
+}

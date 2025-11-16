@@ -1,0 +1,27 @@
+type BillingRecordTableData {
+  id: ID!
+  billingRecordCode: String!
+  jobId: String!
+  status: BillingRecordStatus!
+  invoiceNo: String!
+  createdAt: DateTime!
+  jobCode: String!
+  billingStages: [Int!]
+  currency: Currency!
+  amount: Float!
+  outstandingAmount: Float!
+  updatedAt: DateTime!
+}
+
+type GetBillingRecordTableResults {
+  data: [BillingRecordTableData!]!
+  totalRecords: Int!
+}
+
+#extend input BillingRecordUpdateInput {
+#  status: BillingRecordStatus
+#}
+
+type Query {
+  getBillingRecordTable(data: GetTableArgs): GetBillingRecordTableResults!
+}

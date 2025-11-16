@@ -1,0 +1,58 @@
+type DisbursementData {
+  id: String!
+  refNo: String!
+}
+
+type UberTripRecordTableData {
+  id: String!
+  tripRecordCode: String!
+  applicantEmail: String!
+  account: String!
+  disbursement: DisbursementData
+  status: UberTripRecordStatus!
+  remark: String
+  requestTime: DateTime!
+  fareInHKD: Float!
+  expenseCode: String!
+  expenseMemo: String!
+  duration: Float!
+  distance: Float!
+  startLocation: String!
+  endLocation: String!
+  city: String!
+  service: String!
+  purpose: DisbursementPurpose
+  jobCode: String
+}
+
+type GetUberTripRecordTableResults {
+  data: [UberTripRecordTableData!]!
+  totalRecords: Int!
+}
+
+input CustomCreateUberTripRecordProgramConfigInput {
+  name: String!
+  disbursementExpenseCode: String!
+  disbursementPurpose: DisbursementPurpose!
+  disbursementDescription: String!
+}
+
+extend type Query {
+  getUberTripRecordTable(data: GetTableArgs): GetUberTripRecordTableResults!
+  getUnhandledTripRecords(where: UberTripRecordWhereInput!): [UberTripRecord!]!
+  getTripRecords(tripRecordCodes: [String!]!): [UberTripRecord!]!
+  getUberTripRecordProgramConfig(program: String!): UberTripRecordProgramConfig!
+}
+
+extend type Mutation {
+  runDownloadUberTripRecordAndSaveToDatabase(
+    account: UberAccount!
+    days: Int!
+    skip: Int = 0
+  ): Boolean!
+  runUploadEmployeesAndExpenseCodes: Boolean!
+  runUpdateExpenseCodes: Boolean!
+  createUberTripRecordProgramConfig(
+    input: CustomCreateUberTripRecordProgramConfigInput!
+  ): UberTripRecordProgramConfig!
+}

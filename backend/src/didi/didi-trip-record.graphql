@@ -1,0 +1,48 @@
+input CreateDidiTripRecordRuleConfigInput {
+  ruleName: String!
+  disbursementExpenseCode: String!
+  disbursementPurpose: DisbursementPurpose!
+  disbursementDescription: String!
+}
+
+type DisbursementData {
+  id: String!
+  refNo: String!
+}
+
+type DidiTripRecordTableData {
+  id: String!
+  tripRecordCode: String!
+  applicantEmail: String!
+  jobCode: String
+  disbursement: DisbursementData
+  status: DidiTripRecordStatus!
+  remark: String
+  createTime: String!
+  requireLevel: String!
+  actualStartName: String!
+  actualEndName: String!
+  normalDistance: String!
+  actualPrice: String!
+  cityName: String!
+  rule_name: String!
+  isInvoice: Boolean!
+  purpose: DisbursementPurpose
+}
+
+type GetDidiTripRecordTableResults {
+  data: [DidiTripRecordTableData!]!
+  totalRecords: Int!
+}
+
+extend type Query {
+  getDidiTripRecordRuleConfigs: [DidiTripRecordRuleConfig!]!
+  getDidiTripRecordRuleConfig(ruleName: String!): DidiTripRecordRuleConfig
+  getDidiTripRecords(tripRecordCodes: [String!]!): [DidiTripRecord!]!
+  getDidiTripRecordTable(data: GetTableArgs): GetDidiTripRecordTableResults!
+}
+
+extend type Mutation {
+  createDidiTripRecordRuleConfig(input: CreateDidiTripRecordRuleConfigInput!): DidiTripRecordRuleConfig!
+  processPendingDidiTripRecords: Boolean!
+}

@@ -1,0 +1,111 @@
+query CompanyName($where: ClientWhereUniqueInput!) {
+  findUniqueClient(where: $where) {
+    name
+    chineseName
+  }
+}
+
+query Clients {
+  findManyClient {
+    auditor
+    customerCode
+    chineseName
+    name
+    createdAt
+    createdBy
+    serviceLine
+    postalAddress
+    registeredAddress
+    chinesePostalAddress
+    chineseRegisteredAddress
+    ClientIndustry {
+      name
+      code
+    }
+    ListedInfo {
+      code
+      stockExchange
+    }
+    HoldingCompany {
+      code
+      chineseName
+      type
+      name
+      VipTier
+      createdAt
+      CrmMics {
+        email
+        name
+      }
+      ListedInfo {
+        code
+        stockExchange
+      }
+      HoldingCompanyIndustry {
+        code
+        name
+      }
+    }
+  }
+}
+
+query ClientsForJobExport($where: ClientWhereInput) {
+  findManyClient(where: $where) {
+    id
+    customerCode
+    ClientIndustry {
+      code
+    }
+    HoldingCompany {
+      code
+      chineseName
+      name
+      VipTier
+    }
+  }
+}
+
+query Industries {
+  findManyIndustry {
+    code
+    name
+  }
+}
+
+query ContactsForCrmExport($where: ContactWhereInput) {
+  findManyContact(where: $where) {
+    id
+    name
+    chineseName
+    title
+    mobilePhone
+    officePhone
+    PersonalTitle
+    ContactPersonLocation
+    gifting
+    SeminarTargetAudience
+    email
+    ContactOf {
+      id
+      customerCode
+      chineseName
+      name
+      HoldingCompany {
+        id
+        code
+        chineseName
+        name
+        VipTier
+        HoldingCompanyIndustry {
+          code
+          name
+        }
+        CrmMics {
+          id
+          email
+          name
+        }
+      }
+    }
+  }
+}

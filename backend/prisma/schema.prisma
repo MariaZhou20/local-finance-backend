@@ -1,0 +1,1428 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+generator pnpm_prisma_client {
+  provider = "prisma-client-js"
+}
+
+model BillingRequest {
+  id                           String                   @id @default(cuid())
+  code                         String                   @unique
+  status                       BillingRequestStatus     @default(Pending)
+  Job                          Job                      @relation(fields: [jobId], references: [id])
+  jobId                        String
+  JobFees                      JobFee[]
+  isDraft                      Boolean
+  isFinal                      Boolean
+  invoiceNo                    String?                  @unique
+  language                     Language
+  remark                       String?
+  BillingRecord                BillingRecord?
+  Disbursements                Disbursement[]
+  disbursementDescriptions     String[]
+  billingAmountForDisbursement Float?
+  currencyChange               Currency?
+  issueTaxInvoice              Boolean                  @default(true)
+  BillingRequestApprovals      BillingRequestApproval[]
+  createdByUserEmail           String
+  CreatedBy                    User                     @relation("CreatedBillingRequests", fields: [createdByUserEmail], references: [email])
+  createdAt                    DateTime                 @default(now())
+  // should ref email instead of id
+  UpdatedBy                    User                     @relation("UpdatedBillingRequests", fields: [updatedByUserEmail], references: [id])
+  updatedAt                    DateTime                 @updatedAt
+  Receipts                     Receipt[]
+  amount                       Float?
+  outstandingAmount            Float?
+  financialYearStart           DateTime?
+  financialYearEnd             DateTime?
+  contactPerson                String
+  contactNo                    String
+  billingAddress               String
+  updatedByUserEmail           String
+}
+
+model BillingRecord {
+  id                 String              @id @default(cuid())
+  code               String              @unique
+  status             BillingRecordStatus @default(Pending)
+  badDebtAmount      Float?
+  badDebtDate        DateTime?
+  BillingRequest     BillingRequest      @relation(fields: [billingRequestId], references: [id])
+  billingRequestId   String              @unique
+  InvoicePdfFile     File?               @relation(name: "BillingRecordPdf", fields: [invoicePdfFileId], references: [id])
+  InvoiceExcelFile   File?               @relation(name: "BillingRecordExcel", fields: [invoiceExcelFileId], references: [id])
+  invoicePdfFileId   String?             @unique
+  invoiceExcelFileId String?             @unique
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model Receipt {
+  id                 String         @id @default(cuid())
+  receiptNo          String         @unique
+  date               DateTime
+  amount             Float
+  bankName           String
+  remarks            String?
+  bankChargeAmount   Float
+  chequeNo           String
+  BillingRequest     BillingRequest @relation(fields: [billingRequestId], references: [id])
+  billingRequestId   String
+  createdByUserEmail String
+  CreatedBy          User           @relation(fields: [createdByUserEmail], references: [email])
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+}
+
+model Disbursement {
+  id                    String                 @id @default(cuid())
+  status                DisbursementStatus
+  applicantEmail        String
+  Applicant             User                   @relation("ApplicantEmail", fields: [applicantEmail], references: [email])
+  claimByAdmin          Boolean
+  travelRecord          String?
+  purpose               DisbursementPurpose
+  BillingRequest        BillingRequest?        @relation(fields: [billingRequestId], references: [id])
+  billingRequestId      String?
+  Job                   Job?                   @relation(fields: [jobId], references: [id])
+  jobId                 String?
+  internalJobCode       String?
+  elRefCode             String?
+  engagementLetterMicId String?
+  EngagementLetterMic   User?                  @relation("DisbursementEngagementLetterMic", fields: [engagementLetterMicId], references: [id])
+  description           String?
+  basicRemark           String?
+  Attachment            File?                  @relation(fields: [attachmentId], references: [id]) // Made optional
+  attachmentId          String?                @unique // Made optional
+  refNo                 Int                    @unique @default(autoincrement())
+  ClaimItems            ClaimItem[]
+  DisbursementApprovals DisbursementApproval[]
+  localCurrency         String
+  total                 Float
+  createdByUserEmail    String
+  CreatedBy             User                   @relation("DisbursementCreatedBy", fields: [createdByUserEmail], references: [email])
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+}
+
+model JobFee {
+  id               String          @id @default(cuid())
+  billingStage     Int
+  amount           Float
+  BillingRequest   BillingRequest? @relation(fields: [billingRequestId], references: [id])
+  billingRequestId String?
+  Job              Job             @relation(fields: [jobId], references: [id])
+  jobId            String
+
+  @@unique([jobId, billingStage])
+}
+
+model ClaimItem {
+  id                    String              @id @default(cuid())
+  date                  DateTime
+  description           String?
+  foreignCurrency       String
+  foreignAmount         Float
+  exchangeRate          Float
+  Disbursement          Disbursement        @relation(fields: [disbursementId], references: [id])
+  disbursementId        String
+  DisbursementExpense   DisbursementExpense @relation(fields: [disbursementExpenseId], references: [id])
+  disbursementExpenseId String
+  UberTripRecord        UberTripRecord?
+  DidiTripRecord        DidiTripRecord?
+}
+
+model File {
+  id                         String                      @id @default(cuid())
+  filename                   String
+  path                       String
+  mimeType                   String
+  jobClosingId               String?
+  JobClosingFormFileType     JobClosingFormFileType?
+  jobClosingFormFileCode     String?                     @unique
+  Disbursement               Disbursement?
+  BillingRecordPdf           BillingRecord?              @relation("BillingRecordPdf")
+  BillingRecordExcel         BillingRecord?              @relation("BillingRecordExcel")
+  JobEngagementLetter        Job?                        @relation("EngagementLetterFile")
+  JobRoyaltyRatingSupport    Job?                        @relation("RoyaltyRatingSupport")
+  JobDraftReport             Job?                        @relation("DraftReport")
+  JobDraftModel              Job?                        @relation("DraftModel")
+  JobFinalSignedReport       Job?                        @relation("FinalSignedReport")
+  JobFinalExcelModel         Job?                        @relation("FinalExcelModel")
+  JobFinalPptReport          Job?                        @relation("FinalPptReport")
+  Annex                      Job?                        @relation("Annex")
+  JobClosing                 JobClosing?                 @relation("JobClosingFormFiles", fields: [jobClosingId], references: [id])
+  JobClosingFormCommonFields JobClosingFormCommonFields? @relation("JobClosingFormFileCommonFields")
+}
+
+enum JobClosingFormFileType {
+  BEV
+  ECL
+  Impairment
+  Listed
+  PPA
+  UnListed
+}
+
+enum EmploymentStatus {
+  Active
+  Terminated
+  Under_Probation
+}
+
+enum JobProgress {
+  Engagement_Letter_Stage //(Draft engagement letter sent out) 
+  Acceptance_by_Client //(Client signed engagement letter received)
+  Draft_Result_Circulated
+  Queries_from_Management_or_Auditors
+  Draft_Report_Circulated
+  Final_Report_Signed //  if the final report is uploaded, the status automatically move it
+}
+
+enum JobStatus {
+  CPV_Applied_Wait_First_Approve
+  CPV_Applied_Wait_Second_Approve
+  CPV_Applied_Wait_Third_Approve
+  CPV_Rejected_By_First_Approver
+  CPV_Rejected_By_Second_Approver
+  CPV_Rejected_By_Third_Approver
+  Pending
+  Staff_Amend
+  Finance_Checked
+  Pending_To_Close
+  To_Be_Closed_Admin
+  To_Be_Closed_MIC
+  Rejected_Closing
+  Terminated
+  Closed
+}
+
+enum CompanyName {
+  HKVAL
+  SHVAL
+  BJVAL
+  BJGF
+  RAL_IC
+  RAL_ESG
+  CPV_SV
+  CPV_VA
+  CPV_STV
+  SZVAL
+  CORP
+}
+
+enum RecurrenceStatus {
+  ONE_OFF
+  RECURRING
+}
+
+model Job {
+  id                             String                @id @default(cuid())
+  code                           String                @unique
+  status                         JobStatus             @default(Pending)
+  progress                       JobProgress           @default(Engagement_Letter_Stage)
+  elRefCode                      String                @unique
+  folderName                     String
+  type                           JobType
+  isMbp                          Boolean
+  companyName                    CompanyName?
+  defaultBillingLanguage         Language
+  recurrence                     RecurrenceStatus?
+  startDate                      DateTime
+  endDate                        DateTime
+  ScopeOfWorks                   ScopeOfWork[]
+  EngagementLetterFile           File?                 @relation("EngagementLetterFile", fields: [engagementLetterFileId], references: [id])
+  engagementLetterFileId         String?               @unique
+  RoyaltyRatingSupport           File?                 @relation("RoyaltyRatingSupport", fields: [royaltyRatingSupportId], references: [id])
+  royaltyRatingSupportId         String?               @unique
+  DraftReport                    File?                 @relation("DraftReport", fields: [draftReportId], references: [id])
+  draftReportId                  String?               @unique
+  FinalPptReport                 File?                 @relation("FinalPptReport", fields: [finalPptReportId], references: [id])
+  finalPptReportId               String?               @unique
+  DraftModel                     File?                 @relation("DraftModel", fields: [draftModelId], references: [id])
+  draftModelId                   String?               @unique
+  FinalExcelModel                File?                 @relation("FinalExcelModel", fields: [finalExcelModelId], references: [id])
+  finalExcelModelId              String?               @unique
+  FinalSignedReport              File?                 @relation("FinalSignedReport", fields: [finalSignedReportId], references: [id])
+  finalSignedReportId            String?               @unique
+  Annex                          File?                 @relation("Annex", fields: [annexId], references: [id])
+  annexId                        String?               @unique
+  engagementLetterSignDate       DateTime?
+  internalDeadLine               DateTime?
+  description                    String
+  JobPartner                     JobPartner?
+  JobMembers                     JobMember[]
+  JobMics                        JobMic[]
+  engagementPartyCode            String
+  engagementPartyName            String
+  engagementPartyIsGovOwned      Boolean
+  engagementPartyCategory        String
+  engagementPartyReportingGaap   String
+  engagementPartyIndustry        String
+  engagementPartyStockCode       String
+  engagementPartyAuditor         String
+  currency                       Currency
+  JobFees                        JobFee[]
+  noNeedAutoGenerateFirstBilling Boolean               @default(true)
+  isVatInclusive                 Boolean
+  vatValue                       Float                 @default(0)
+  Contacts                       Contact[]
+  //if isDisbursementInclusive==false, avista will ask client to pay additional fee, staffs can claim disbursement on this job
+  isDisbursementInclusive        Boolean
+  isDisbursementCapacityDefault  Boolean               @default(true)
+  //if isDisbursementCapacityDefault==true, disbursement capacity is calculated by the total amount of job fees
+  disbursementCapacity           Float                 @default(0)
+  isLegalOrRegulatoryActions     Boolean
+  isFeeCharged                   Boolean
+  isBenefitConflict              Boolean
+  isAcceptUndueHospitality       Boolean
+  isLitigationTeamClient         Boolean
+  isRelationTeamClient           Boolean
+  isIndicationsNotEnoughResource Boolean
+  isBadClient                    Boolean
+  isAttention                    Boolean
+  isIndependenceAffected         Boolean
+  isPotentialConflicts           Boolean
+  isReputationAffect             Boolean
+  isResourceRequirements         Boolean
+  isSufficientResources          Boolean
+  BillingRequests                BillingRequest[]
+  Disbursements                  Disbursement[]
+  JobComments                    JobComment[]
+  isLocked                       Boolean //for handling job form editable and timesheet, if closed & pending/approved set to true
+  createdByUserEmail             String
+  // should ref email instead of id
+  CreatedBy                      User                  @relation("CreatedJobs", fields: [createdByUserEmail], references: [id])
+  createdAt                      DateTime              @default(now())
+  updatedByUserEmail             String
+  // should ref email instead of id
+  UpdatedBy                      User                  @relation("UpdatedJobs", fields: [updatedByUserEmail], references: [id])
+  updatedAt                      DateTime              @updatedAt
+  JobClosing                     JobClosing?           @relation(fields: [jobClosingId], references: [id])
+  jobClosingId                   String?               @unique
+  NoDraftNotifications           NoDraftNotification[]
+  isNoDraft                      Boolean               @default(false)
+  noDraftNotificationsCreatedAt  DateTime?
+  BvJobReportSignOff             BvJobReportSignOff?
+  CpvJobReportSignOff            CpvJobReportSignOff?
+  IcJobReportSignOff             IcJobReportSignOff?
+  FaJobReportSignOff             FaJobReportSignOff?
+  JobStatusLog                   JobStatusLog[]
+
+  UberJobExpenseCode UberJobExpenseCode[]
+  DidiJobBudgetCenter DidiJobBudgetCenter[]
+}
+
+model JobStatusLog {
+  id        String    @id @default(cuid())
+  Job       Job       @relation(fields: [jobId], references: [id])
+  status    JobStatus
+  jobId     String
+  createdAt DateTime  @default(now())
+}
+
+model BvJobReportSignOff {
+  id                                              String  @id @default(cuid())
+  hasEngagementAgreement                          YesNoNA
+  hasAddendum                                     YesNoNA
+  hasNonDisclosureAgreement                       YesNoNA
+  hasManagementRepresentationLetter               YesNoNA
+  hasConsentLetter                                YesNoNA
+  otherAgreements                                 String?
+  hasInvoices                                     YesNoNA
+  hasInformationRequestList                       YesNoNA
+  hasQuestionsList                                YesNoNA
+  otherCorrespondenceWithClient                   String?
+  hasAuditQueriesAndReplies                       YesNoNA
+  hasFinancialDueDiligenceQuestionsListAndReplies YesNoNA
+  hasHkexQueriesAndReplies                        YesNoNA
+  otherCorrespondenceWithOtherProfessionalParties String?
+  hasHistoricalFinancials                         YesNoNA
+  hasFinancialsDueDiligenceReport                 YesNoNA
+  hasFinancialProjections                         YesNoNA
+  hasSharePurchaseAgreements                      YesNoNA
+  hasShareholdersAgreements                       YesNoNA
+  hasMemorandumAndArticlesOfAssociation           YesNoNA
+  otherAgreementsInformationProvidedByClient      String?
+  hasCapTable                                     YesNoNA
+  hasDetailsOfEsograntedAndSampleGrantLetter      YesNoNA
+  hasModel                                        YesNoNA
+  hasReport                                       YesNoNA
+  hasWacc                                         YesNoNA
+  hasMultipleAnalysis                             YesNoNA
+  hasCreditRating                                 YesNoNA
+  hasBondYield                                    YesNoNA
+  hasVolatility                                   YesNoNA
+  hasRiskFreeRate                                 YesNoNA
+  hasExchangeRate                                 YesNoNA
+  hasComparableTransactionsResearch               YesNoNA
+  hasRoyaltyRateResearch                          YesNoNA
+  otherSupporting                                 String?
+  otherDocuments                                  String?
+  Job                                             Job     @relation(fields: [jobId], references: [id])
+  jobId                                           String  @unique
+}
+
+model CpvJobReportSignOff {
+  id                                                        String  @id @default(cuid())
+  hasEngagementAgreement                                    YesNoNA
+  hasAddendum                                               YesNoNA
+  hasNonDisclosureAgreement                                 YesNoNA
+  hasEconomicBehaviorDocuments                              YesNoNA
+  hasLetterOfCommitmentFromTheEngagingParty                 YesNoNA
+  hasLetterOfCommitmentFromTheTarget                        YesNoNA
+  hasDescriptionAndElaborations                             YesNoNA
+  hasLetterOfStatementForIllustration                       YesNoNA
+  hasChinaAppraisalSocietyAcknowledgement                   YesNoNA
+  hasRegulatoryAuthoritiesAndStockExchangeQueriesAndReplies YesNoNA
+  hasWorkpaperAdministration                                YesNoNA
+  hasWorkpaperExecution                                     YesNoNA
+  otherGeneralAdministration                                String?
+  hasInvoices                                               YesNoNA
+  hasInformationRequestList                                 YesNoNA
+  hasQuestionsList                                          YesNoNA
+  otherCorrespondenceWithClient                             String?
+  hasAuditQueriesAndReplies                                 YesNoNA
+  hasFinancialDueDiligenceQuestionsListAndReplies           YesNoNA
+  otherCorrespondenceWithOtherProfessionalParties           String?
+  hasrticlesOfAssociation                                   YesNoNA
+  hasInvestmentAgreementOrSharePurchaseAgreement            YesNoNA
+  hasShareholderStructure                                   YesNoNA
+  hasAuditReport                                            YesNoNA
+  hasHistoricalFinancials                                   YesNoNA
+  hasDueDiligenceReports                                    YesNoNA
+  hasFinancialProjections                                   YesNoNA
+  hasSharePurchaseAgreements                                YesNoNA
+  hasShareholdersAgreements                                 YesNoNA
+  hasMemorandumAndArticlesOfAssociation                     YesNoNA
+  otherAgreementsInformationProvidedByClient                String?
+  hasCapTable                                               YesNoNA
+  hasDetailsOfEsograntedAndSampleGrantLetter                YesNoNA
+  hasOwnershipCertificates                                  YesNoNA
+  hasPurchaseAgreementOrInvoice                             YesNoNA
+  hasModel                                                  YesNoNA
+  hasReport                                                 YesNoNA
+  hasWacc                                                   YesNoNA
+  hasMultipleAnalysis                                       YesNoNA
+  hasCreditRating                                           YesNoNA
+  hasBondYield                                              YesNoNA
+  hasVolatility                                             YesNoNA
+  hasRiskFreeRate                                           YesNoNA
+  hasExchangeRate                                           YesNoNA
+  hasComparableTransactionsResearch                         YesNoNA
+  hasRoyaltyRateResearch                                    YesNoNA
+  hasConfirmationLetterBank                                 YesNoNA
+  hasConfirmationLetterArApOrOpEtc                          YesNoNA
+  otherSupporting                                           String?
+  otherDocuments                                            String?
+  Job                                                       Job     @relation(fields: [jobId], references: [id])
+  jobId                                                     String  @unique
+}
+
+model IcJobReportSignOff {
+  id                                              String  @id @default(cuid())
+  hasEngagementAgreement                          YesNoNA
+  hasAddendum                                     YesNoNA
+  hasNonDisclosureAgreement                       YesNoNA
+  hasManagementRepresentationLetter               YesNoNA
+  hasConsentLetter                                YesNoNA
+  otherAgreements                                 String?
+  hasInvoices                                     YesNoNA
+  hasDocumentRequestList                          YesNoNA
+  hasInterviewQuestionsList                       YesNoNA
+  otherCorrespondenceWithClient                   String?
+  hasQueriesAndRepliesOnEngagementAgreement       YesNoNA
+  hasQueriesAndRepliesOnReport                    YesNoNA
+  hasHkexQueriesAndReplies                        YesNoNA
+  hasSfcQueriesAndReplies                         YesNoNA
+  otherCorrespondenceWithOtherProfessionalParties String?
+  hasWalkthroughDocuments                         YesNoNA
+  hasTestingSamples                               YesNoNA
+  hasWorkGroupList                                YesNoNA
+  hasWorkTimetable                                YesNoNA
+  hasallPartiesNoCommentEmail                     YesNoNA
+  hasReport                                       YesNoNA
+  otherDocuments                                  String?
+  Job                                             Job     @relation(fields: [jobId], references: [id])
+  jobId                                           String  @unique
+}
+
+model FaJobReportSignOff {
+  id                                                 String  @id @default(cuid())
+  hasEngagementAgreement                             YesNoNA
+  hasAddendum                                        YesNoNA
+  hasNonDisclosureAgreement                          YesNoNA
+  hasPitchbookOrQuotationOrCredential                YesNoNA
+  hasFaServiceRequestForm                            YesNoNA
+  otherAgreements                                    String?
+  hasInvoices                                        YesNoNA
+  hasInformationRequestList                          YesNoNA
+  hasQuestionsList                                   YesNoNA
+  otherCorrespondenceWithClient                      String?
+  hasAuditQueriesAndReplies                          YesNoNA
+  hasSponsorOrIfaDueDiligenceQuestionsListAndReplies YesNoNA
+  hasHkexOrSfcQueriesAndReplies                      YesNoNA
+  otherCorrespondenceWithOtherProfessionalParties    String?
+  hasLandAndBuildingTitleDocuments                   YesNoNA
+  hasFixedAssetRegister                              YesNoNA
+  hasSaleAndPurchaseAgreeements                      YesNoNA
+  hasFloorPlanAndSitePlan                            YesNoNA
+  hasRentRollAndTenancyAgreeements                   YesNoNA
+  hasPropertiesPhotos                                YesNoNA
+  hasFinancialStatements                             YesNoNA
+  hasFinancialProjectionsDCF                         YesNoNA
+  hasLegalOpinionIpoOrCircular                       YesNoNA
+  otherInformationProvidedByClient                   String?
+  hasModel                                           YesNoNA
+  hasReport                                          YesNoNA
+  hasYield                                           YesNoNA
+  hasComparables                                     YesNoNA
+  hasCostReport                                      YesNoNA
+  hasOtherResearchReports                            YesNoNA
+  hasLandSearchHkProperties                          YesNoNA
+  hasIndex                                           YesNoNA
+  otherSupporting                                    String?
+  hasMGCFDocuments                                   YesNoNA
+  hasExpertConfirmation                              YesNoNA
+  hasValuerConsentLetter                             YesNoNA
+  otherDocumentsForIpoOrCircular                     String?
+  otherDocuments                                     String?
+  Job                                                Job     @relation(fields: [jobId], references: [id])
+  jobId                                              String  @unique
+}
+
+model JobClosingFormComparableCompany {
+  id                       String                                        @id @default(cuid())
+  companyName              String?
+  stockCode                String?
+  Multiples                JobClosingFormComparableCompanyWithMultiple[]
+  unlistedFormIdWACC       String?
+  unlistedFormIdMutiple    String?
+  bevFormIdWACC            String?
+  bevFormIdMultiple        String?
+  ppaFormIdGeneral         String?
+  impairmentFormIdWACC     String?
+  impairmentFormIdMultiple String?
+  listedFormIdGeneral      String?
+  UnlistedFormWACC         UnlistedFormExtraFields?                      @relation("UnlistedComparableCompanyWACC", fields: [unlistedFormIdWACC], references: [id], onDelete: Cascade)
+  UnlistedFormMultiple     UnlistedFormExtraFields?                      @relation("UnlistedComparableCompanyMultiple", fields: [unlistedFormIdMutiple], references: [id], onDelete: Cascade)
+  BEVFormWACC              BEVFormExtraFields?                           @relation("BEVComparableCompanyWACC", fields: [bevFormIdWACC], references: [id], onDelete: Cascade)
+  BEVFormMultipl           BEVFormExtraFields?                           @relation("BEVComparableCompanyMultiple", fields: [bevFormIdMultiple], references: [id], onDelete: Cascade)
+  PPAFormGeneral           PPAFormExtraFields?                           @relation("PPAComparableCompanyGeneral", fields: [ppaFormIdGeneral], references: [id], onDelete: Cascade)
+  ImpairmentFormWACC       ImpairmentFormExtraFields?                    @relation("ImpairmentComparableCompanyWACC", fields: [impairmentFormIdWACC], references: [id], onDelete: Cascade)
+  ImpairmentFormMultiple   ImpairmentFormExtraFields?                    @relation("ImpairmentComparableCompanyMultiple", fields: [impairmentFormIdMultiple], references: [id], onDelete: Cascade)
+  ListedFormGeneral        ListedFormExtraFields?                        @relation("ListedComparableCompanyGeneral", fields: [listedFormIdGeneral], references: [id], onDelete: Cascade)
+}
+
+model JobClosingFormComparableCompanyWithMultiple {
+  id                         String                           @id @default(cuid())
+  type                       String
+  typeOthers                 String?
+  result                     String
+  GeneralComparableCompany   JobClosingFormComparableCompany? @relation(fields: [generalComparableCompanyId], references: [id], onDelete: Cascade)
+  generalComparableCompanyId String?
+}
+
+model JobClosingFormAdoptedMultiple {
+  id                                       String                     @id @default(cuid())
+  type                                     String
+  typeOthers                               String?
+  result                                   Float?
+  unlistedFormIdCoCoAdoptedMultiple        String?
+  unlistedFormIdTranscationAdoptedMultiple String?
+  bevFormIdCoCoAdoptedMultiple             String?
+  bevFormIdTranscationAdoptedMultiple      String?
+  impairmentFormIdAdoptedMultiple          String?
+  UnlistedFormCoCoAdoptedMultiple          UnlistedFormExtraFields?   @relation("UnlistedCoCoAdoptedMultiple", fields: [unlistedFormIdCoCoAdoptedMultiple], references: [id], onDelete: Cascade)
+  UnlistedFormTranscationAdoptedMultiple   UnlistedFormExtraFields?   @relation("UnlistedTransactionAdoptedMultiple", fields: [unlistedFormIdTranscationAdoptedMultiple], references: [id], onDelete: Cascade)
+  BEVFormCoCoAdoptedMultiple               BEVFormExtraFields?        @relation("BEVCoCoAdoptedMultiple", fields: [bevFormIdCoCoAdoptedMultiple], references: [id], onDelete: Cascade)
+  BEVFormTranscationAdoptedMultiple        BEVFormExtraFields?        @relation("BEVTransactionAdoptedMultiple", fields: [bevFormIdTranscationAdoptedMultiple], references: [id], onDelete: Cascade)
+  ImpairmentFormAdoptedMultiple            ImpairmentFormExtraFields? @relation("ImpairmentAdoptedMultiple", fields: [impairmentFormIdAdoptedMultiple], references: [id], onDelete: Cascade)
+}
+
+model JobClosingFormSelectedBenchmark {
+  id                                         String                     @id @default(cuid())
+  type                                       String
+  typeOthers                                 String?
+  unlistedFormIdCoCoSelectedBenchmark        String?
+  unlistedFormIdTranscationSelectedBenchmark String?
+  bevFormIdCoCoSelectedBenchmark             String?
+  bevFormIdTranscationSelectedBenchmark      String?
+  impairmentFormIdSelectedBenchmark          String?
+  UnlistedFormCoCoSelectedBenchmark          UnlistedFormExtraFields?   @relation("UnlistedCoCoSelectedBenchmark", fields: [unlistedFormIdCoCoSelectedBenchmark], references: [id], onDelete: Cascade)
+  UnlistedFormTranscationSelectedBenchmark   UnlistedFormExtraFields?   @relation("UnlistedTranscationSelectedBenchmark", fields: [unlistedFormIdTranscationSelectedBenchmark], references: [id], onDelete: Cascade)
+  BEVFormCoCoSelectedBenchmark               BEVFormExtraFields?        @relation("BEVCoCoSelectedBenchmark", fields: [bevFormIdCoCoSelectedBenchmark], references: [id], onDelete: Cascade)
+  BEVFormTranscationSelectedBenchmark        BEVFormExtraFields?        @relation("BEVTranscationSelectedBenchmark", fields: [bevFormIdTranscationSelectedBenchmark], references: [id], onDelete: Cascade)
+  ImpairmenFormtSelectedBenchmark            ImpairmentFormExtraFields? @relation("ImpairmentSelectedBenchmark", fields: [impairmentFormIdSelectedBenchmark], references: [id], onDelete: Cascade)
+}
+
+model JobClosingFormValuationMethodology {
+  id                               String                 @id @default(cuid())
+  type                             String
+  typeOthers                       String?
+  ListedFormIdValuationMethodology String?
+  ListedFormValuationMethodology   ListedFormExtraFields? @relation("ListedValuationMethodology", fields: [ListedFormIdValuationMethodology], references: [id], onDelete: Cascade)
+}
+
+model JobClosingFormCommonFields {
+  id                                String                     @id @default(cuid())
+  valuationScopeOrSubjectType       String
+  valuationScopeOrSubjectTypeOthers String?
+  targetCompanyEn                   String?
+  targetCompanyZh                   String?
+  valuationDate                     String
+  industry                          String
+  principalBusinessLocations        String[]
+  principalBusinessLocationOthers   String?
+  businessDescription               String?
+  keywords                          String[]
+  auditorType                       String
+  auditorTypeOthers                 String?
+  completedBy                       String?
+  completedByDate                   DateTime?
+  checkedBy                         String?
+  checkedByDate                     DateTime?
+  fileId                            String?                    @unique
+  File                              File?                      @relation("JobClosingFormFileCommonFields", fields: [fileId], references: [id], onDelete: Cascade)
+  ListedFormExtraFields             ListedFormExtraFields?     @relation("CommonAndListedFields")
+  UnlistedFormExtraFields           UnlistedFormExtraFields?   @relation("CommonAndUnlistedFields")
+  PPAFormExtraFields                PPAFormExtraFields?        @relation("CommonAndPPAFields")
+  ImpairmentFormExtraFields         ImpairmentFormExtraFields? @relation("CommonAndImpairmentFields")
+  ECLFormExtraFields                ECLFormExtraFields?        @relation("CommonAndECLFields")
+  BEVFormExtraFields                BEVFormExtraFields?        @relation("CommonAndBEVFields")
+}
+
+model ListedFormExtraFields {
+  id                     String                               @id @default(cuid())
+  ValuationMethodologies JobClosingFormValuationMethodology[] @relation("ListedValuationMethodology")
+  ComparableCompanies    JobClosingFormComparableCompany[]    @relation("ListedComparableCompanyGeneral")
+  commonFieldsId         String?                              @unique
+  CommonFields           JobClosingFormCommonFields?          @relation("CommonAndListedFields", fields: [commonFieldsId], references: [id], onDelete: Cascade)
+}
+
+model UnlistedFormExtraFields {
+  id                                                String                            @id @default(cuid())
+  valuationMethodologyBEVType                       String
+  valuationMethodologyBEVTypeOthers                 String?
+  valuationMethodologyFIType                        String
+  valuationMethodologyFITypeOthers                  String?
+  valuationResultsDcfCurrencyType                   String?
+  valuationResultsDcfCurrencyTypeOthers             String?
+  valuationResultsDcfWacc                           Float?
+  valuationResultsDcfCsrp                           Float?
+  valuationResultsDcfCostOfDebtPretax               Float?
+  valuationResultsDcfTerminalGrowthRateIsNA         Boolean?
+  valuationResultsDcfTerminalGrowthRateValue        Float?
+  valuationResultsDcfEnterpriseValue                Float?
+  valuationResultsDcfEquityValue                    Float?
+  valuationResultsDcfBasisOfEquityValue             String?
+  valuationResultsDcfLomdIsNA                       Boolean?
+  valuationResultsDcfLomdValue                      Float?
+  valuationResultsDcfLocdIsNA                       Boolean?
+  valuationResultsDcfLocdValue                      Float?
+  ComparableCompaniesWACCs                          JobClosingFormComparableCompany[] @relation("UnlistedComparableCompanyWACC")
+  valuationResultsMACoCoCurrencyType                String?
+  valuationResultsMACoCoCurrencyTypeOthers          String?
+  ValuationResultsMACoCoAdoptedMultiples            JobClosingFormAdoptedMultiple[]   @relation("UnlistedCoCoAdoptedMultiple")
+  valuationResultsMACoCoBasisOfMultiple             String?
+  valuationResultsMACoCoLomdIsNA                    Boolean?
+  valuationResultsMACoCoLomdValue                   Float?
+  valuationResultsMACoCoCpIsNA                      Boolean?
+  valuationResultsMACoCoCpValue                     Float?
+  ValuationResultsMACoCoBenchmarks                  JobClosingFormSelectedBenchmark[] @relation("UnlistedCoCoSelectedBenchmark")
+  valuationResultsMACoCoCalibrationIncluded         String?
+  valuationResultsMACoCoConsiderAmortization        String?
+  ComparableCompaniesMultiples                      JobClosingFormComparableCompany[] @relation("UnlistedComparableCompanyMultiple")
+  valuationResultsMATransactionCurrencyType         String?
+  valuationResultsMATransactionCurrencyTypeOthers   String?
+  ValuationResultsMATransactionAdoptedMultiples     JobClosingFormAdoptedMultiple[]   @relation("UnlistedTransactionAdoptedMultiple")
+  valuationResultsMATransactionBasisOfMultiple      String?
+  valuationResultsMATransactionLomdIsNA             Boolean?
+  valuationResultsMATransactionLomdValue            Float?
+  valuationResultsMATransactionCpIsNA               Boolean?
+  valuationResultsMATransactionCpValue              Float?
+  ValuationResultsMATransactionBenchmarks           JobClosingFormSelectedBenchmark[] @relation("UnlistedTranscationSelectedBenchmark")
+  valuationResultsMATransactionCalibrationIncluded  String?
+  valuationResultsMATransactionConsiderAmortization String?
+  underlyingCurrencyType                            String
+  underlyingCurrencyTypeOthers                      String?
+  underlyingLatestFinancialYearYearIsNA             Boolean
+  underlyingLatestFinancialYearYearValue            Int?
+  underlyingLatestFinancialYearSales                Float?
+  underlyingLatestFinancialYearEbitda               Float?
+  underlyingLatestFinancialYearNetProfit            Float?
+  underlyingLatestFinancialYearNav                  Float?
+  underlyingLatestFinancialYearOthersIsNA           Boolean
+  underlyingLatestFinancialYearOthersValue          Float?
+  underlyingLatestFinancialYearOthersBenchmark      String?
+  underlyingForecastFinancialYearYearIsNA           Boolean
+  underlyingForecastFinancialYearYearValue          Int?
+  underlyingForecastFinancialYearSales              Float?
+  underlyingForecastFinancialYearEbitda             Float?
+  underlyingForecastFinancialYearNetProfit          Float?
+  commonFieldsId                                    String?                           @unique
+  CommonFields                                      JobClosingFormCommonFields?       @relation("CommonAndUnlistedFields", fields: [commonFieldsId], references: [id], onDelete: Cascade)
+}
+
+model JobClosingFormIntangibleAssest {
+  id                         String              @id @default(cuid())
+  type                       String?
+  typeOthers                 String?
+  rulYearsIsIndefinite       Boolean?
+  rulYears                   Float?
+  valuationMethodType        String?
+  valuationMethodTypeOthers  String?
+  amount                     Float?
+  netRoyaltyRateAdoptedIsNA  Boolean
+  netRoyaltyRateAdoptedValue Float?
+  ppaFormIdIntangibleAssest  String?
+  PPAFormIntangibleAssest    PPAFormExtraFields? @relation("PPAIntangibleAssest", fields: [ppaFormIdIntangibleAssest], references: [id], onDelete: Cascade)
+}
+
+model JobClosingFormComparablePPATransaction {
+  id                                                String                   @id @default(cuid())
+  dealBackgroundAcquirerEn                          String?
+  dealBackgroundAcquirerZh                          String?
+  dealBackgroundAcquiredStockCode                   String?
+  dealBackgroundTargetCompanyNameEn                 String?
+  dealBackgroundTargetCompanyNameZh                 String?
+  dealBackgroundAcquisitionDate                     DateTime?
+  dealBackgroundIndustry                            String?
+  dealBackgroundPrincipalBusinessLocationType       String?
+  dealBackgroundPrincipalBusinessLocationTypeOthers String?
+  dealBackgroundBusinessDescription                 String?
+  dealBackgroundCurrencyType                        String?
+  dealBackgroundCurrencyTypeOthers                  String?
+  dealBackgroundConsideration                       Float?
+  dealBackgroundEquityInterestAcquired              Float?
+  dealBackgroundNavIsNA                             Boolean?
+  dealBackgroundNavValue                            Float?
+  dealBackgroundGoodwill                            Float?
+  IaDetails                                         JobClosingFormIaDetail[]
+  ppaFormIdComparablePPATransaction                 String?
+  PPAFormComparablePPATransaction                   PPAFormExtraFields?      @relation("PPAComparablePPATransaction", fields: [ppaFormIdComparablePPATransaction], references: [id], onDelete: Cascade)
+}
+
+model JobClosingFormIaDetail {
+  id                          String                                  @id @default(cuid())
+  type                        String?
+  typeOthers                  String?
+  rulYearsIsIndefinite        Boolean?
+  rulYearsIsNA                Boolean?
+  rulYearsMin                 Float?
+  rulYearsMax                 Float?
+  amount                      Float?
+  jobClosingFormTransactionId String?
+  JobClosingFormTransaction   JobClosingFormComparablePPATransaction? @relation(fields: [jobClosingFormTransactionId], references: [id], onDelete: Cascade)
+}
+
+model JobClosingFormRoyaltyRateTransaction {
+  id                              String              @id @default(cuid())
+  intangibleAssetType             String?
+  intangibleAssetTypeOthers       String?
+  dataSource                      String?
+  licensee                        String?
+  licensor                        String?
+  lowRangeRoyaltyRate             Float?
+  highRangeRoyaltyRate            Float?
+  licensedPropertyOrDescription   String?
+  compensationDetails             Float?
+  source                          String?
+  year                            Int?
+  licenedPropertyIndustry         String?
+  ppaFormIdRoyaltyRateTransaction String?
+  PPAFormRoyaltyRateTransaction   PPAFormExtraFields? @relation("PPARoyaltyRateTransaction", fields: [ppaFormIdRoyaltyRateTransaction], references: [id], onDelete: Cascade)
+}
+
+model PPAFormExtraFields {
+  id                                           String                                   @id @default(cuid())
+  acquirerEn                                   String?
+  acquirerZh                                   String?
+  acquisitionType                              String?
+  ComparableCompanies                          JobClosingFormComparableCompany[]        @relation("PPAComparableCompanyGeneral")
+  valuationResultsCurrencyType                 String
+  valuationResultsCurrencyTypeOthers           String?
+  valuationResultsConsideration                Float?
+  valuationResultsEquityInterestAcquired       Float?
+  valuationResultsGoodwillBasis                Float?
+  ValuationResultsIntangibleAssets             JobClosingFormIntangibleAssest[]         @relation("PPAIntangibleAssest")
+  valuationResultsWacc                         Float?
+  valuationResultsCsrp                         Float?
+  valuationResultsCostOfDebtPretax             Float?
+  valuationResultsTerminalGrowthRateIsNA       Boolean
+  valuationResultsTerminalGrowthRateValue      Float?
+  valuationResultsDcfEnterpriseValue           Float?
+  valuationResultsDcfEquityValue               Float?
+  valuationResultsBasisOfEquityValue           String
+  valuationResultsContingentConsideration      String
+  underlyingCurrencyType                       String
+  underlyingCurrencyTypeOthers                 String?
+  underlyingLatestFinancialYearYearIsNA        Boolean
+  underlyingLatestFinancialYearYearValue       Int?
+  underlyingLatestFinancialYearSales           Float?
+  underlyingLatestFinancialYearEbitda          Float?
+  underlyingLatestFinancialYearNetProfit       Float?
+  underlyingLatestFinancialYearNav             Float?
+  underlyingLatestFinancialYearOthersIsNA      Boolean
+  underlyingLatestFinancialYearOthersValue     Float?
+  underlyingLatestFinancialYearOthersBenchmark String?
+  underlyingForecastFinancialYearYearIsNA      Boolean
+  underlyingForecastFinancialYearYearValue     Int?
+  underlyingForecastFinancialYearSales         Float?
+  underlyingForecastFinancialYearEbitda        Float?
+  underlyingForecastFinancialYearNetProfit     Float?
+  ComparablePPAResearchTransactions            JobClosingFormComparablePPATransaction[] @relation("PPAComparablePPATransaction")
+  RoyaltyRateResearchTransactions              JobClosingFormRoyaltyRateTransaction[]   @relation("PPARoyaltyRateTransaction")
+  commonFieldsId                               String?                                  @unique
+  CommonFields                                 JobClosingFormCommonFields?              @relation("CommonAndPPAFields", fields: [commonFieldsId], references: [id], onDelete: Cascade)
+}
+
+model ImpairmentFormExtraFields {
+  id                                           String                            @id @default(cuid())
+  valuationMethodologyType                     String
+  valuationMethodologyTypeOthers               String?
+  basisOfValuesType                            String
+  basisOfValuesTypeOthers                      String?
+  valuationResultsDcfCurrencyType              String?
+  valuationResultsDcfCurrencyTypeOthers        String?
+  valuationResultsDcfWacc                      Float?
+  valuationResultsDcfCsrp                      Float?
+  valuationResultsDcfCostOfDebtPretax          Float?
+  valuationResultsDcfTerminalGrowthRateIsNA    Boolean?
+  valuationResultsDcfTerminalGrowthRateValue   Float?
+  valuationResultsDcfEnterpriseValue           Float?
+  valuationResultsDcfEquityValue               Float?
+  valuationResultsDcfBasisOfEquityValue        String?
+  valuationResultsDcfLomdIsNA                  Boolean?
+  valuationResultsDcfLomdValue                 Float?
+  valuationResultsDcfLocdIsNA                  Boolean?
+  valuationResultsDcfLocdValue                 Float?
+  ComparableCompaniesWACCs                     JobClosingFormComparableCompany[] @relation("ImpairmentComparableCompanyWACC")
+  valuationResultsMACurrencyType               String?
+  valuationResultsMACurrencyTypeOthers         String?
+  ValuationResultsMAAdoptedMultiples           JobClosingFormAdoptedMultiple[]   @relation("ImpairmentAdoptedMultiple")
+  valuationResultsMABasisOfMultiple            String?
+  valuationResultsMALomdIsNA                   Boolean?
+  valuationResultsMALomdValue                  Float?
+  valuationResultsMACpIsNA                     Boolean?
+  valuationResultsMACpValue                    Float?
+  ValuationResultsMABenchmarks                 JobClosingFormSelectedBenchmark[] @relation("ImpairmentSelectedBenchmark")
+  valuationResultsMACalibrationIncluded        String?
+  valuationResultsMAConsiderAmortization       String?
+  ComparableCompaniesMultiples                 JobClosingFormComparableCompany[] @relation("ImpairmentComparableCompanyMultiple")
+  underlyingCurrencyType                       String
+  underlyingCurrencyTypeOthers                 String?
+  underlyingLatestFinancialYearYearIsNA        Boolean
+  underlyingLatestFinancialYearYearValue       Int?
+  underlyingLatestFinancialYearSales           Float?
+  underlyingLatestFinancialYearEbitda          Float?
+  underlyingLatestFinancialYearNetProfit       Float?
+  underlyingLatestFinancialYearNav             Float?
+  underlyingLatestFinancialYearOthersIsNA      Boolean
+  underlyingLatestFinancialYearOthersValue     Float?
+  underlyingLatestFinancialYearOthersBenchmark String?
+  underlyingForecastFinancialYearYearIsNA      Boolean
+  underlyingForecastFinancialYearYearValue     Int?
+  underlyingForecastFinancialYearSales         Float?
+  underlyingForecastFinancialYearEbitda        Float?
+  underlyingForecastFinancialYearNetProfit     Float?
+  commonFieldsId                               String?                           @unique
+  CommonFields                                 JobClosingFormCommonFields?       @relation("CommonAndImpairmentFields", fields: [commonFieldsId], references: [id], onDelete: Cascade)
+}
+
+model ECLFormExtraFields {
+  id                               String                      @id @default(cuid())
+  macroeconomicFactorsType         String?
+  macroeconomicFactorsTypeOthers   String?
+  industrialFactorsTypeIsNA        Boolean
+  industrialFactorsTypeValue       String?
+  industrialFactorsTypeOthersValue String?
+  commonFieldsId                   String?                     @unique
+  CommonFields                     JobClosingFormCommonFields? @relation("CommonAndECLFields", fields: [commonFieldsId], references: [id], onDelete: Cascade)
+}
+
+model BEVFormExtraFields {
+  id                                                String                            @id @default(cuid())
+  valuationMethodology                              String
+  valuationMethodologyOthers                        String?
+  circularOrAnnouncementLinkage                     String?
+  valuationResultsDcfCurrencyType                   String?
+  valuationResultsDcfCurrencyTypeOthers             String?
+  valuationResultsDcfWacc                           Float?
+  valuationResultsDcfCsrp                           Float?
+  valuationResultsDcfCostOfDebtPretax               Float?
+  valuationResultsDcfTerminalGrowthRateIsNA         Boolean?
+  valuationResultsDcfTerminalGrowthRateValue        Float?
+  valuationResultsDcfEnterpriseValue                Float?
+  valuationResultsDcfEquityValue                    Float?
+  valuationResultsDcfBasisOfEquityValue             String?
+  valuationResultsDcfLomdIsNA                       Boolean?
+  valuationResultsDcfLomdValue                      Float?
+  valuationResultsDcfLocdIsNA                       Boolean?
+  valuationResultsDcfLocdValue                      Float?
+  ComparableCompaniesWACCs                          JobClosingFormComparableCompany[] @relation("BEVComparableCompanyWACC")
+  valuationResultsMACoCoCurrencyType                String?
+  valuationResultsMACoCoCurrencyTypeOthers          String?
+  ValuationResultsMACoCoAdoptedMultiples            JobClosingFormAdoptedMultiple[]   @relation("BEVCoCoAdoptedMultiple")
+  valuationResultsMACoCoBasisOfMultiple             String?
+  valuationResultsMACoCoLomdIsNA                    Boolean?
+  valuationResultsMACoCoLomdValue                   Float?
+  valuationResultsMACoCoCpIsNA                      Boolean?
+  valuationResultsMACoCoCpValue                     Float?
+  ValuationResultsMACoCoBenchmarks                  JobClosingFormSelectedBenchmark[] @relation("BEVCoCoSelectedBenchmark")
+  valuationResultsMACoCoCalibrationIncluded         String?
+  valuationResultsMACoCoConsiderAmortization        String?
+  ComparableCompaniesMultiples                      JobClosingFormComparableCompany[] @relation("BEVComparableCompanyMultiple")
+  valuationResultsMATransactionCurrencyType         String?
+  valuationResultsMATransactionCurrencyTypeOthers   String?
+  ValuationResultsMATransactionAdoptedMultiples     JobClosingFormAdoptedMultiple[]   @relation("BEVTransactionAdoptedMultiple")
+  valuationResultsMATransactionBasisOfMultiple      String?
+  valuationResultsMATransactionLomdIsNA             Boolean?
+  valuationResultsMATransactionLomdValue            Float?
+  valuationResultsMATransactionCpIsNA               Boolean?
+  valuationResultsMATransactionCpValue              Float?
+  ValuationResultsMATransactionBenchmarks           JobClosingFormSelectedBenchmark[] @relation("BEVTranscationSelectedBenchmark")
+  valuationResultsMATransactionCalibrationIncluded  String?
+  valuationResultsMATransactionConsiderAmortization String?
+  underlyingCurrencyType                            String
+  underlyingCurrencyTypeOthers                      String?
+  underlyingLatestFinancialYearYearIsNA             Boolean
+  underlyingLatestFinancialYearYearValue            Int?
+  underlyingLatestFinancialYearSales                Float?
+  underlyingLatestFinancialYearEbitda               Float?
+  underlyingLatestFinancialYearNetProfit            Float?
+  underlyingLatestFinancialYearNav                  Float?
+  underlyingLatestFinancialYearOthersIsNA           Boolean
+  underlyingLatestFinancialYearOthersValue          Float?
+  underlyingLatestFinancialYearOthersBenchmark      String?
+  underlyingForecastFinancialYearYearIsNA           Boolean
+  underlyingForecastFinancialYearYearValue          Int?
+  underlyingForecastFinancialYearSales              Float?
+  underlyingForecastFinancialYearEbitda             Float?
+  underlyingForecastFinancialYearNetProfit          Float?
+  commonFieldsId                                    String?                           @unique
+  CommonFields                                      JobClosingFormCommonFields?       @relation("CommonAndBEVFields", fields: [commonFieldsId], references: [id], onDelete: Cascade)
+}
+
+model NoDraftNotification {
+  id             String                  @id @default(cuid())
+  type           NoDraftNotificationType
+  notificationId String
+  email          String
+  jobId          String
+  Job            Job                     @relation(fields: [jobId], references: [id])
+  createdAt      DateTime                @default(now())
+  clearedAt      DateTime?
+}
+
+model ScopeOfWork {
+  id                       String      @id @default(cuid())
+  code                     String?     @unique
+  purposes                 String[]
+  descriptionOfEngagements String[]
+  Job                      Job         @relation(fields: [jobId], references: [id])
+  jobId                    String
+  valuationDates           DateRange[]
+}
+
+model User {
+  id                       String                   @id
+  code                     String                   @unique
+  email                    String                   @unique
+  name                     String
+  hourlyRate               Int
+  positionLevel            Int
+  employmentStatus         EmploymentStatus
+  JobPartners              JobPartner[]
+  JobMembers               JobMember[]              @relation("JobMemberUser")
+  JobMembersResponsibleMic JobMember[]              @relation("JobMemberResponsibleMic")
+  JobMics                  JobMic[]
+  JobComments              JobComment[]
+  CreatedReceipts          Receipt[]
+  CreatedDisbursements     Disbursement[]           @relation("ApplicantEmail")
+  AppliedDisbursements     Disbursement[]           @relation("DisbursementCreatedBy")
+  CreatedJobClosings       JobClosing[]             @relation("CreatedJobClosing")
+  UpdatedJobClosings       JobClosing[]             @relation("UpdatedJobClosing")
+  CreatedJobs              Job[]                    @relation("CreatedJobs")
+  UpdatedJobs              Job[]                    @relation("UpdatedJobs")
+  CreatedBillingRequests   BillingRequest[]         @relation("CreatedBillingRequests")
+  UpdatedBillingRequests   BillingRequest[]         @relation("UpdatedBillingRequests")
+  JobClosingApproval       JobClosingApproval[]
+  BillingRequestApproval   BillingRequestApproval[]
+  DisbursementApproval     DisbursementApproval[]
+  Disbursement             Disbursement[]           @relation("DisbursementEngagementLetterMic")
+
+  UberJobExpenseCode UberJobExpenseCode[]
+  DidiJobBudgetCenter DidiJobBudgetCenter[]
+
+  DidiMember DidiMember[]
+}
+
+model Contact {
+  id               String  @id @default(cuid())
+  name             String
+  phone            String
+  address          String
+  isMainContact    Boolean
+  isBillingContact Boolean
+  Job              Job?    @relation(fields: [jobId], references: [id])
+  jobId            String?
+}
+
+model JobPartner {
+  id    String @id @default(cuid())
+  email String
+  User  User   @relation(fields: [email], references: [email])
+  Job   Job    @relation(fields: [jobId], references: [id])
+  jobId String @unique
+}
+
+model JobMember {
+  id                  String  @id @default(cuid())
+  email               String
+  User                User    @relation("JobMemberUser", fields: [email], references: [email])
+  hourlyRate          Int
+  proposedHours       Float   @default(0)
+  responsibleMicEmail String?
+  ResponsibleMic      User?   @relation("JobMemberResponsibleMic", fields: [responsibleMicEmail], references: [email])
+  Job                 Job     @relation(fields: [jobId], references: [id])
+  jobId               String
+}
+
+model JobMic {
+  id            String  @id @default(cuid())
+  email         String
+  User          User    @relation(fields: [email], references: [email])
+  isPrimary     Boolean @default(false)
+  hourlyRate    Int
+  proposedHours Float   @default(0)
+  allocation    Float   @default(0)
+  Job           Job     @relation(fields: [jobId], references: [id])
+  jobId         String
+}
+
+model JobComment {
+  id        String   @id @default(cuid())
+  content   String
+  userEmail String
+  User      User     @relation(fields: [userEmail], references: [email])
+  createdAt DateTime @default(now())
+  Job       Job      @relation(fields: [jobId], references: [id])
+  jobId     String
+}
+
+model JobClosing {
+  id                  String                    @id @default(cuid())
+  stage               JobClosingStage           @default(Staff)
+  type                JobCloseType
+  endDate             DateTime
+  JobClosingApprovals JobClosingApproval[]
+  CreatedBy           User                      @relation("CreatedJobClosing", fields: [createdById], references: [id])
+  createdById         String
+  UpdatedBy           User                      @relation("UpdatedJobClosing", fields: [updatedById], references: [id])
+  updatedById         String
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+  Job                 Job?
+  terminationReason   String?
+  noFileReason        String?
+  JobClosingFormFiles File[]                    @relation("JobClosingFormFiles")
+  OverseasFields      JobClosingOverseasFields? @relation(fields: [overseasFieldsId], references: [id])
+  overseasFieldsId    String?
+}
+
+model JobClosingOverseasFields {
+  id                          String       @id @default(cuid())
+  valuationSubjectName        String
+  valuationSubjectDescription String
+  highlights                  String
+  JobClosing                  JobClosing[]
+}
+
+model JobClosingApproval {
+  id            String         @id @default(cuid())
+  Approver      User?          @relation(fields: [approverEmail], references: [email])
+  approverEmail String?
+  status        ApprovalStatus @default(Pending)
+  approvedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  step          ApprovalStep
+  JobClosing    JobClosing?    @relation(fields: [jobClosingId], references: [id])
+  jobClosingId  String?
+
+  @@unique([jobClosingId, step])
+}
+
+model BillingRequestApproval {
+  id               String          @id @default(cuid())
+  Approver         User?           @relation(fields: [approverEmail], references: [email])
+  approverEmail    String?
+  status           ApprovalStatus  @default(Pending)
+  remark           String?
+  approvedAt       DateTime?
+  createdAt        DateTime        @default(now())
+  BillingRequest   BillingRequest? @relation(fields: [billingRequestId], references: [id])
+  billingRequestId String?
+}
+
+model DisbursementApproval {
+  id             String         @id @default(cuid())
+  type           ApprovalType
+  Approver       User?          @relation(fields: [approverEmail], references: [email])
+  approverEmail  String?
+  status         ApprovalStatus @default(Pending)
+  remark         String?
+  Disbursement   Disbursement?  @relation(fields: [disbursementId], references: [id])
+  disbursementId String?
+  step           ApprovalStep
+  approvedAt     DateTime?
+  createdAt      DateTime       @default(now())
+}
+
+model FinancialYearPeriod {
+  id         String @id @default(cuid())
+  startMonth Int
+  startDay   Int
+  endMonth   Int
+  endDay     Int
+}
+
+model DisbursementExpense {
+  id         String                      @id @default(cuid())
+  code       String                      @unique
+  name       String
+  category   DisbursementExpenseCategory
+  ClaimItems ClaimItem[]
+
+  UberTripRecordProgramConfig UberTripRecordProgramConfig[]
+  DidiTripRecordRuleConfig DidiTripRecordRuleConfig[]
+}
+
+model DateRange {
+  id            String       @id @default(cuid())
+  startDate     DateTime
+  endDate       DateTime
+  ScopeOfWork   ScopeOfWork? @relation(fields: [scopeOfWorkId], references: [id])
+  scopeOfWorkId String?
+}
+
+model JobRefCode {
+  id          String      @id @default(cuid())
+  year        Int
+  code        Int
+  companyName CompanyName
+  isMbp       Boolean
+
+  @@unique([year, companyName, isMbp])
+}
+
+model UberTripRecord {
+  id                      String               @id @default(cuid())
+  tripRecordCode          String               @unique
+  applicantEmail          String
+  account                 UberAccount
+  status                  UberTripRecordStatus @default(Pending)
+  remark                  String?
+  disbursementClaimItemId String?              @unique
+  DisbursementClaimItem   ClaimItem?           @relation(fields: [disbursementClaimItemId], references: [id])
+  createdAt               DateTime             @default(now())
+  UberTripRecordRaw       UberTripRecordRaw    @relation(fields: [uberTripRecordRawId], references: [tripId])
+  uberTripRecordRawId     String               @unique
+}
+
+model UberTripRecordRaw {
+  tripId                                String   @id
+  transactionTimestamp                  DateTime
+  requestTime                           DateTime
+  dropOffTime                           DateTime
+  firstName                             String
+  lastName                              String
+  email                                 String
+  employeeId                            String
+  service                               String
+  city                                  String
+  distance                              Float
+  duration                              Float
+  pickupAddress                         String
+  dropOffAddress                        String
+  expenseCode                           String
+  expenseMemo                           String
+  invoices                              String
+  program                               String
+  group                                 String
+  paymentMethod                         String
+  transactionType                       String
+  fareInLocalCurrency                   Float
+  taxesInLocalCurrency                  Float
+  tipInLocalCurrency                    Float
+  transactionAmountInLocalCurrency      Float
+  localCurrencyCode                     String
+  fareInHKD                             Float
+  taxesInHKD                            Float
+  tipInHKD                              Float
+  transactionAmountInHKD                Float
+  estimatedServiceAndTechnologyFeeInHKD Float
+  invoiceNumber                         String
+  deductionsInLocalCurrency             Float
+  isGroupOrder                          Boolean
+  fulfilmentType                        String
+  country                               String
+  cancellationType                      String
+  membershipSavingsLocalCurrency        Float
+
+  UberTripRecord UberTripRecord?
+}
+
+model UberJobExpenseCode {
+  id      String  @id @default(cuid())
+  code    String  @unique
+  name    String
+  members User[]
+  Job     Job?    @relation(fields: [jobId], references: [id])
+  jobId   String?
+}
+
+model UberTripRecordProgramConfig {
+  id                      String              @id @default(cuid())
+  name                    String              @unique
+  disbursementExpense     DisbursementExpense @relation(fields: [disbursementExpenseId], references: [id])
+  disbursementExpenseId   String
+  disbursementPurpose     DisbursementPurpose
+  disbursementDescription String
+}
+
+enum UberTripRecordStatus {
+  Pending
+  Success
+  Rejected
+  Failed
+  Approved
+}
+
+enum UberAccount {
+  AVA_Intelligent_Partners_Limited
+  AVISTA_Valuation_Advisory_Limited
+  AVISTA_Risk_Advisory_Limited
+}
+
+model DidiTripRecord {
+  id String @id @default(cuid())
+  tripRecordCode String @unique
+  applicantEmail String
+  status DidiTripRecordStatus @default(Pending)
+  remark String?
+  disbursementClaimItemId String? @unique
+  DisbursementClaimItem ClaimItem?  @relation(fields: [disbursementClaimItemId], references: [id])
+  didiTripRecordRawId String  @unique
+  DidiTripRecordRaw DidiTripRecordRaw @relation(fields: [didiTripRecordRawId], references: [orderId])
+  createdAt DateTime  @default(now())
+}
+
+model DidiTripRecordRaw {
+  orderId String @id
+  passengerName String
+  memberId Float
+  groupId String
+  useCarType String // 用车车型大类：2-专车，3-快车，5-豪华车
+  requireLevel String // 用车车型：100-舒适型，200-行政级，400-六座商务，600-普通快车，900-优享快车，1000-豪华车，1100-企业出租车，2000-优选出租车，40600-滴滴特价
+  useCarSrv String // 计价类型：101-出租车，201-专车用车，202-专车包车，203-专车接机，204-专车送机，205-专车接程，206-专车送程，301-快车用车，305-快车接程，306-快车送程，401-代驾，501-豪华车，503-豪华车接机，504-豪华车送机，601-私车公用(顺风车),602-私车公用(自驾)
+  
+  cityName String // 出发地城市名称
+  destCityName String // 目的地城市名称
+  actualStartName String
+  actualEndName String
+  normalDistance String
+
+  createTime String // 下单时间：2023-06-28 17:02:18
+  beginChargeTime String // 开始计价时间：2023-07-29 00:09:03
+  finishTime String // 结束计价时间：2023-06-28 17:03:46
+  payTime  String // 支付时间： 2023-07-29 00:09:03
+
+  actualPrice String
+  companyRealPay String
+  personalRealPay String
+  price String[] // 费用明细，返回的是值大于的0订单金额信息
+  totalCost String // 折后车费+折后服务费
+  discountFee String // 补贴金额
+  refundTime String // 退款时间
+  refundPrice String // 退款金额
+
+  budgetCenterId String // budget_center_id(成本中心id)，通过getProject接口转换jobcode
+  rule_name String // 制度名称 = 5-2600-OT-Transportation | 5-2100-Business Trip(Transpt/daily stuff & etc)
+  remark String
+  isInvoice Boolean // 0-未开票，1-已开票
+  reimbursementFlag Float // 是否为个垫订单：0-否，1-是(个垫管控下无法拉回个人订单)
+  payType String // 支付类型：0-企业支付，1-个人支付，2-混合支付
+
+  DidiTripRecord DidiTripRecord?
+  DidiJobBudgetCenter DidiJobBudgetCenter? @relation(fields: [budgetCenterId], references: [budgetId])
+}
+
+model DidiJobBudgetCenter {
+  id String @id @default(cuid())
+  budgetId String @unique // 外部成本中心id, 在滴滴中存储的是Jxx-xxxxxx，通过getProject得到？
+  name String
+  members User[]
+  Job Job? @relation(fields: [jobId], references: [id])
+  jobId String?
+  DidiTripRecordRaws DidiTripRecordRaw[]
+}
+
+model DidiTripRecordRuleConfig { // 制度
+  id String @id @default(cuid())
+  ruleName String @unique // regulation_name
+  disbursementExpense DisbursementExpense @relation(fields: [disbursementExpenseId], references: [id])
+  disbursementExpenseId String
+  disbursementPurpose DisbursementPurpose
+  disbursementDescription String?
+}
+
+model DidiMember {
+  memberId String @id
+  userId String @unique
+  
+  user User?  @relation(fields: [userId], references: [id])
+}
+
+enum DidiTripRecordStatus {
+  Pending
+  Success
+  Rejected
+  Failed
+  Approved
+}
+
+enum Currency {
+  HKD
+  CNY
+  EUR
+  USD
+  JPY
+  SGD
+  AUD
+  ZWL
+  GBP
+  CAD
+  CHF
+  NZD
+  SEK
+  KRW
+  INR
+  RUB
+  TWD
+  THB
+  IDR
+}
+
+enum BillingRecordStatus {
+  Pending
+  Settled
+  Cancel
+  Bad_Debt
+  Bad_Debt_Recovered
+}
+
+enum Language {
+  EN
+  ZH_HK
+  ZH_CN
+}
+
+enum DisbursementPurpose {
+  Client_Project
+  Internal_Project
+  Office_Admin
+  Marketing_Event
+  BD
+  Staff_Claim
+  EngagementLetter
+}
+
+enum DisbursementExpenseCategory {
+  Project
+  General
+}
+
+enum BillingRequestStatus {
+  Pending
+  Rejected
+  Approved
+}
+
+enum DisbursementStatus {
+  Pending_Mic
+  Pending_MD
+  Pending_Fin
+  Staff_Amend
+  Approved
+  Settled
+}
+
+enum ApprovalType {
+  FIN
+  MIC
+  MD
+}
+
+enum ApprovalStatus {
+  Pending
+  Rejected
+  Approved
+}
+
+enum ApprovalStep {
+  First
+  Second
+}
+
+enum JobClosingStage {
+  Staff
+  Admin
+  MIC
+  SETTLED
+}
+
+enum JobCloseType {
+  TERMINATE
+  CLOSE
+}
+
+enum NoDraftNotificationType {
+  Admin
+  Member
+}
+
+// 2023/05 notes: only for internal reference
+// if want to use as reference in code, consider CompanyName or other fields
+enum JobType {
+  HK_BV
+  HK_FA
+  SH_BV
+  SH_FA
+  BJ_BV
+  BJ_FA
+  BJ_VA
+  BJ_SV
+  BJ_STV
+  BJ_GF
+  HK_IC
+  HK_ESG
+  HK_CP
+  SZ_BV
+  SZ_FA
+  SZ_IC
+  SZ_ESG
+}
+
+enum YesNoNA {
+  Yes
+  No
+  NA
+}

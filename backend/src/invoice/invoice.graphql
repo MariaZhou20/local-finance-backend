@@ -1,0 +1,3 @@
+extend type Mutation {
+  genInvoice(billingRequestWhere: BillingRequestWhereUniqueInput!): String!
+}

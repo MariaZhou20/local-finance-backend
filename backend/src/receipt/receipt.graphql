@@ -1,0 +1,46 @@
+type Query {
+  getReceiptsTable(data: GetTableArgs): GetReceiptsTableResults!
+  invoices: [BillingRequest!]!
+}
+
+input CustomReceiptCreateInput {
+  amount: Float!
+  bankChargeAmount: Float!
+  bankName: String!
+  chequeNo: String!
+  date: DateTime!
+  invoiceNo: String!
+  remarks: String
+}
+
+input CustomReceiptUpdateInput {
+  amount: Float!
+  bankChargeAmount: Float!
+  bankName: String!
+  chequeNo: String!
+  date: DateTime!
+  remarks: String
+}
+
+extend type Mutation {
+  createReceipt(data: CustomReceiptCreateInput!): Receipt!
+  updateReceipt(data: CustomReceiptUpdateInput!, id: ID!): Receipt!
+}
+
+type GetReceiptsTableResults {
+  data: [ReceiptTableData!]!
+  totalRecords: Int!
+}
+
+type ReceiptTableData {
+  receiptNo: String!
+  date: String!
+  id: String!
+  invoiceNo: String
+  jobCode: String
+  currency: String!
+  createdByUserEmail: String!
+  createdAt: DateTime!
+  amount: Float!
+  updatedAt: DateTime!
+}

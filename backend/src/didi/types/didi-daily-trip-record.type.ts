@@ -1,0 +1,32 @@
+export interface DidiDailyTripRecord {
+  order_id: string;
+  passenger_name: string;
+  member_id: number;
+  group_id: string;
+  use_car_type: string;
+  require_level: string;
+  use_car_srv: string;
+  city_name: string;
+  dest_city_name: string;
+  actual_start_name: string;
+  actual_end_name: string;
+  normal_distance: string;
+  create_time: string;
+  begin_charge_time: string;
+  finish_time: string;
+  pay_time: string;
+  actual_price: string;
+  company_real_pay: string;
+  personal_real_pay: string;
+  price: string[];
+  total_cost: string;
+  discount_fee: string;
+  refund_time: string;
+  refund_price: string;
+  budget_center_id: string;
+  rule_name: string;
+  remark: string;
+  is_invoice: number;
+  reimbursement_flag: number;
+  pay_type: string;
+}

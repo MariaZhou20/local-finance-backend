@@ -1,0 +1,4 @@
+extend type Query {
+  getProjectManagementReport(data: CustomGetPMRInput!): String!
+  getProjectProfitabilityReport(data: CustomGetProjectProfitabilityReportInput!): String!
+}

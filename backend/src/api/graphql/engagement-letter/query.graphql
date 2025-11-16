@@ -1,0 +1,46 @@
+query getEngagementLettersForExcel($startDate: DateTime!, $endDate: DateTime!) {
+  engagementLettersWithScopesByDateRange(startDate: $startDate, endDate: $endDate) {
+    engagementLetter {
+      date
+      JobType
+      code
+      name
+      MIC {
+        email
+      }
+      Purposes {
+        title
+        FinancialReport {
+          id
+        }
+        InternalReference {
+          id
+        }
+        AutoGenerateCode {
+          purpose
+        }
+        Circular {
+          id
+        }
+      }
+      Client {
+        clientId
+        name
+      }
+      Fee {
+        currency
+        totalPrice
+      }
+      createdBy
+    }
+  }
+}
+
+query getEngagementLetterMic($code: String!) {
+  engagementLetterByCode(code: $code) {
+    MIC {
+      id
+      email
+    }
+  }
+}

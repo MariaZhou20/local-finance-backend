@@ -1,0 +1,91 @@
+query exchangeRateMonthly(
+  $date: DateTime!
+  $foreignCurrency: Currency!
+  $localCurrency: Currency!
+) {
+  exchangeRateMonthly(
+    date: $date
+    foreignCurrency: $foreignCurrency
+    localCurrency: $localCurrency
+  ) {
+    rate
+  }
+}
+
+query exchangeRatesMonthly($date: DateTime!) {
+  exchangeRatesMonthly(date: $date) {
+    date
+    foreignCurrency
+    localCurrency
+    rate
+  }
+}
+
+query getUsers($where: UserWhereInput) {
+  findManyUser(where: $where) {
+    code
+    email
+    name
+    Positions {
+      name
+      hourlyRate
+    }
+    Company {
+      location
+    }
+    departments
+    employmentStatus
+  }
+}
+
+query getUser($where: UserWhereUniqueInput!) {
+  findUniqueUser(where: $where) {
+    employmentStatus
+    Company {
+      location
+    }
+  }
+}
+
+query getJobClosingAdminStageApprover {
+  findManyUser(
+    where: {
+      departments: { hasSome: [Accounting, Administration] }
+      employmentStatus: { in: [Active, Under_Probation] }
+    }
+  ) {
+    email
+  }
+}
+
+query getUsersByTeamRoles($roles: [TeamRole]) {
+  getUsersByTeamRoles(roles: $roles) {
+    id
+    email
+  }
+}
+
+query getUsersByLeaderRole($role: LeaderRole) {
+  getUsersByLeaderRole(role: $role) {
+    id
+    email
+  }
+}
+
+query getProjectEmployees($afterLastEmploymentDate: DateTime, $beforeLastEmploymentDate: DateTime) {
+  getProjectEmployees(
+    afterLastEmploymentDate: $afterLastEmploymentDate
+    beforeLastEmploymentDate: $beforeLastEmploymentDate
+  ) {
+    name
+    code
+    employmentStatus
+    email
+    departments
+    workingLocation
+    Positions {
+      hourlyRate
+    }
+  }
+  
+}

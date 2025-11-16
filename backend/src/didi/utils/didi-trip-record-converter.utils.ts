@@ -1,0 +1,36 @@
+import { DidiDailyTripRecord } from "../types/didi-daily-trip-record.type.js";
+
+export const convertDidiOrderDetailToDidiTripRecordRaw = (
+  orderDetailData: DidiDailyTripRecord,
+) => ({
+  orderId: orderDetailData.order_id, // TODO
+  passengerName: orderDetailData.passenger_name,
+  memberId: orderDetailData.member_id,
+  groupId: orderDetailData.group_id || "",
+  useCarType: orderDetailData.use_car_type,
+  requireLevel: orderDetailData.require_level,
+  useCarSrv: orderDetailData.use_car_srv,
+  cityName: orderDetailData.city_name,
+  destCityName: orderDetailData.dest_city_name,
+  actualStartName: orderDetailData.actual_start_name,
+  actualEndName: orderDetailData.actual_end_name,
+  normalDistance: orderDetailData.normal_distance,
+  createTime: orderDetailData.create_time,
+  beginChargeTime: orderDetailData.begin_charge_time,
+  finishTime: orderDetailData.finish_time,
+  payTime: orderDetailData.pay_time,
+  actualPrice: orderDetailData.actual_price,
+  companyRealPay: orderDetailData.company_real_pay,
+  personalRealPay: orderDetailData.personal_real_pay,
+  price: orderDetailData.price || [],
+  totalCost: orderDetailData.total_cost,
+  discountFee: orderDetailData.discount_fee,
+  refundTime: orderDetailData.refund_time,
+  refundPrice: orderDetailData.refund_price,
+  budgetCenterId: orderDetailData.budget_center_id,
+  rule_name: orderDetailData.rule_name,
+  remark: orderDetailData.remark,
+  isInvoice: orderDetailData.is_invoice === 1,
+  reimbursementFlag: orderDetailData.reimbursement_flag,
+  payType: orderDetailData.pay_type,
+});

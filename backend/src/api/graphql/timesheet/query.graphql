@@ -1,0 +1,48 @@
+query Timesheets($where: TimesheetWhereInput!) {
+  findManyTimesheet(where: $where) {
+    description
+    date
+    id
+    hour
+    refId
+    Users {
+      email
+    }
+    Job {
+      jobCode
+      jobName
+      type
+    }
+    createdAt
+  }
+}
+
+query getUserTasksHours($codes: [String!]!) {
+  getUserTasksHours(codes: $codes) {
+    code
+    users {
+      email
+      hour
+    }
+  }
+}
+
+query getTimesheetRecordByJobCode($jobCode: String!) {
+  getTimesheetRecordByJobCode(jobCode: $jobCode) {
+    date
+    hour
+    Users {
+      email
+    }
+  }
+}
+
+query getUserTimesheetRecords($from: DateTimeISO!, $to: DateTimeISO!, $userEmail: String!) {
+  getUserTimesheetRecords(from: $from, to: $to, userEmail: $userEmail) {
+    date
+    hour
+    Job {
+      type
+    }
+  }
+}

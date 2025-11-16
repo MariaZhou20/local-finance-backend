@@ -1,0 +1,128 @@
+scalar Upload
+
+input Filter {
+  id: String
+  value: String
+}
+
+input SortBy {
+  id: String
+  desc: Boolean
+}
+
+input DisbursementTableDataExportInput {
+  from: DateTime
+  to: DateTime
+}
+
+type DisbursementTableData {
+  applicantName: String!
+  createdByUserName: String!
+  id: String!
+  invoiceNo: String
+  jobCode: String
+  localCurrency: String!
+  purpose: DisbursementPurpose!
+  refNo: Int
+  status: DisbursementStatus!
+  total: Float!
+  createdAt: DateTime!
+  micNames: [String]
+  claimByAdmin: Boolean
+  uberTripRecords: [String]
+}
+
+type DisbursementQuota {
+  localCurrency: String!
+  totalJobFee: Float!
+  totalDisbursement: Float!
+  disbursementCapacity: Float!
+  disbursementSpentPercentage: Float!
+}
+
+type OtDisbursementSummaryTableData {
+  id: String!
+  jobCode: String!
+  jobFolderName: String!
+  jobStatus: JobStatus!
+  disbursementQuota: DisbursementQuota!
+}
+
+type DisbursementTableDataClaimItems {
+  date: DateTime!
+  description: String!
+  foreignCurrency: String!
+  foreignAmount: Float!
+  expense: String!
+}
+
+type GetDisbursementsTableResults {
+  data: [DisbursementTableData!]!
+  totalRecords: Int!
+}
+
+type GetOtDisbursementSummaryTableResults {
+  data: [OtDisbursementSummaryTableData!]!
+  totalRecords: Int!
+}
+
+type Query {
+  getDisbursementsTable(data: GetTableArgs): GetDisbursementsTableResults!
+  getOtDisbursementSummaryTable(data: GetTableArgs): GetOtDisbursementSummaryTableResults!
+}
+
+input CustomDisbursementCreateInput {
+  Applicant: String!
+  basicRemark: String
+  claimByAdmin: Boolean!
+  ClaimItems: ClaimItemCreateNestedManyWithoutDisbursementInput
+  description: String
+  internalJobCode: String
+  localCurrency: String!
+  purpose: DisbursementPurpose!
+  total: Float!
+  travelRecord: String
+  jobCode: String
+  elRefCode: String
+}
+
+input CustomDisbursementUpdateInput {
+  Applicant: StringFieldUpdateOperationsInput
+  basicRemark: NullableStringFieldUpdateOperationsInput
+  claimByAdmin: BoolFieldUpdateOperationsInput
+  ClaimItems: ClaimItemUpdateManyWithoutDisbursementNestedInput
+  description: NullableStringFieldUpdateOperationsInput
+  internalJobCode: NullableStringFieldUpdateOperationsInput
+  localCurrency: StringFieldUpdateOperationsInput
+  purpose: EnumDisbursementPurposeFieldUpdateOperationsInput
+  total: FloatFieldUpdateOperationsInput
+  travelRecord: NullableStringFieldUpdateOperationsInput
+  jobCode: NullableStringFieldUpdateOperationsInput
+  elRefCode: NullableStringFieldUpdateOperationsInput
+}
+
+input ApproveInput {
+  id: String!
+  approve: Boolean!
+  remark: String
+  updatedAt: DateTime!
+}
+
+input SettleInput {
+  id: String!
+  settle: Boolean!
+}
+
+extend type Mutation {
+  createOneDisbursement(
+    data: CustomDisbursementCreateInput!
+    attachmentFile: Upload!
+  ): Disbursement!
+  updateOneDisbursement(
+    where: DisbursementWhereUniqueInput!
+    data: CustomDisbursementUpdateInput
+    attachmentFile: Upload
+  ): Disbursement!
+  approve(data: ApproveInput!): Disbursement!
+  settle(data: SettleInput!): Disbursement!
+}

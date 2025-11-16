@@ -1,0 +1,11 @@
+version: "3"
+
+services:
+  job-backend:
+    image: ghcr.io/avaval/microservices/finance/job-backend:builder
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.builder
+      args:
+        auth_token: ${AUTH_TOKEN}

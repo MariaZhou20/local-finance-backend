@@ -1,0 +1,3 @@
+extend type Query {
+  getActiveUser(isMicLevel: Boolean, name: String!): [User]
+}

@@ -1,0 +1,411 @@
+type Query {
+  getBillingRequestExport(data: ExportInput!): [BillingRequestExport!]!
+  getBillingRecordExport(data: ExportInput!): [BillingRecordExport!]!
+  getDisbursementsTableExport(data: ExportInput!): [DisbursementExport!]!
+  getReceiptsExport(data: ExportInput): [ReceiptsExport!]!
+  getJobsExport(data: ExportInput!): JobsExport!
+  getTimesheetExport(data: ExportInput!): [TimesheetExport!]!
+  getEngagementLetterExport(data: ExportInput!): [EngagementLetterExport!]!
+  getJobClosing(data: ExportInput!): [JobClosingExport!]!
+  getStaffExport: [UserExport!]!
+  getClientExport: [ClientExport!]!
+  getCrmExport: [CrmExport!]!
+  getRevSummary(data: ExportInput!): [RevSummary!]!
+  getNewRevSummary(data: ExportInput!): [NewRevSummary!]!
+  getHrJobList(date: ExportInput!, type: [JobType]): [HrJobList!]!
+  getStaffJobList(email: String!): [StaffJobList]!
+}
+
+type Mutation {
+  getCraHKExport(data: ExportInput!): String!
+  getCraPRCExport(data: ExportInput!): String!
+}
+
+input ExportInput {
+  from: DateTime
+  to: DateTime
+}
+
+type UserExport {
+  code: String!
+  name: String!
+  teams: String!
+  region: String!
+  existing: Boolean!
+  bu: String!
+}
+
+type JobClosingExport {
+  approvalStatus: String!
+  type: String!
+  endDate: String!
+  createdAt: String!
+  staffCode: String!
+  createdBy: String!
+  jobCode: String!
+  terminationReason: String
+}
+
+type ReceiptsExport {
+  receiptNo: String!
+  date: String!
+  receiptMethod: String!
+  remarks: String
+  bankChargeAmount: Float!
+  receiptDetail: String!
+  billingRequestId: String!
+  createdBy: String!
+  createdAt: String!
+  updatedAt: String!
+  typeInAmount: Float!
+  invoiceCurrency: String!
+  invoiceNo: String!
+}
+
+type BillingRecordExport {
+  code: String!
+  status: String!
+  badDebtAmount: Float
+  badDebtDate: String
+  billingRequestId: String!
+  invoiceDate: String!
+  updatedAt: String!
+  invoiceNo: String!
+  jobCode: String!
+  jobType: String!
+  jobFee: Float!
+  disbursementAmount: Float!
+  vatAmount: Float!
+  invoiceAmount: Float!
+  stages: String!
+  mainMic: String!
+  otherMics: String
+  isCancelled: Boolean!
+  holdingCode: String
+  holdingEngName: String
+  holdingChineseName: String
+  engagementPartyCode: String!
+  engagementPartyName: String!
+  engagementPartyIndustry: String!
+  engagementPartyStockCode: String
+  invoiceCurrency: String!
+  currencyChange: String
+  exchangeRate: Float!
+  jobDescription: String!
+}
+
+type DisbursementExport {
+  id: String!
+  status: DisbursementStatus!
+  refNo: Int!
+  applicantEmail: String!
+  claimByAdmin: Boolean
+  travelRecord: String
+  purpose: DisbursementPurpose!
+  jobId: String
+  internalJobCode: String
+  description: String
+  basicRemark: String
+  localCurrency: String!
+  total: Float!
+  attachmentId: String!
+  createdByUserEmail: String!
+  createdAt: String!
+  updatedAt: String!
+  staffCode: String!
+  jobCode: String!
+  foreignCurrency: String!
+  foreignAmount: String!
+  expenseType: String!
+  eventDate: String!
+}
+
+type BillingRequestExport {
+  code: String
+  status: String
+  jobId: String
+  isDraft: Boolean
+  isFinal: Boolean
+  invoiceNo: String
+  language: String
+  remark: String
+  currencyChange: String
+  issueTaxInvoice: Boolean
+  createdByUserEmail: String
+  createdAt: String
+  updatedAt: String
+  financialYearStart: String
+  financialYearEnd: String
+  outstandingAmount: Float
+  contactPerson: String
+  contactNo: String
+  billingAddress: String
+  updatedByUserEmail: String
+  approvedDate: String
+  billingAmountForDisbursement: Float
+  mainMic: String
+  otherMics: String
+  jobDescription: String
+  invoiceCurrency: String
+  jobFee: Float
+  jobCode: String
+  jobType: String
+  disbursementFee: Float
+  VAT: Float
+  invoiceAmount: Float
+  isCancelled: Boolean
+  holdingCode: String
+  holdingEngName: String
+  holdingChineseName: String
+  engagementPartyCode: String!
+  engagementPartyName: String!
+  engagementPartyIndustry: String!
+  engagementPartyStockCode: String
+}
+
+type ClientExport {
+  code: String!
+  englishName: String
+  chineseName: String
+  stockCode: String
+  industry: String!
+  auditor: String
+  serviceLine: String!
+  creationDate: String!
+  createdBy: String!
+  holdingCode: String
+  holdingEngName: String
+  holdingChineseName: String
+  holdingStockCode: String
+  holdingTier: String
+  holdingCrmMicName: String
+  holdingCrmMicEmail: String
+  holdingIndustry: String
+  holdingType: String
+  holdingAuditor: String
+  holdingCreatedAt: String
+  postalAddress: String
+  registeredAddress: String
+  chinesePostalAddress: String
+  chineseRegisteredAddress: String
+}
+
+type CrmExport {
+  id: String
+  name: String
+  chineseName: String
+  title: String
+  mobilePhone: String
+  officePhone: String
+  email: String
+  ContactOf: [CrmClient]
+  PersonalTitle: String
+  ContactPersonLocation: [String]
+  gifting: String
+  SeminarTargetAudience: [String]
+}
+
+type CrmClient {
+  id: String
+  customerCode: String
+  chineseName: String
+  name: String
+  HoldingCompany: CrmHolding
+}
+
+type CrmHolding {
+  id: String
+  code: String
+  chineseName: String
+  name: String
+  Tier: String
+  CrmMic: CrmMic
+  HoldingCompanyIndustry: HoldingIndustry
+}
+
+type HoldingIndustry {
+  code: String
+  name: String
+}
+
+type CrmMic {
+  id: String
+  email: String
+  name: String
+}
+
+type TimesheetExport {
+  description: String!
+  jobCode: String!
+  hour: Float!
+  eventDate: String!
+  type: String!
+  staffCode: String!
+  staffName: String!
+  reference: String!
+}
+
+type JobsExport {
+  jobs: [JobExport!]!
+  jobMembers: [JobMemberExport!]!
+  jobMics: [JobMicExport!]!
+}
+
+type JobExport {
+  scopeOfWorkCode: String
+  holdingChineseName: String
+  holdingEngName: String
+  holdingCode: String
+  code: String
+  progress: String
+  elRefCode: String
+  type: String
+  defaultBillingLanguage: String
+  recurrence: String
+  startDate: String
+  endDate: String
+  valuationDates: String
+  engagementLetterSignDate: String
+  internalDeadLine: String
+  purposes: String
+  descriptionOfEngagements: String
+  description: String
+  engagementPartyCode: String
+  engagementPartyName: String
+  engagementPartyCategory: String
+  engagementPartyReportingGaap: String
+  engagementPartyIndustry: String
+  engagementPartyStockCode: String
+  engagementPartyAuditor: String
+  engagementPartyIsGovOwned: Boolean
+  isFinalSignedReport: Boolean
+  currency: String
+  isVatInclusive: Boolean
+  billingRequestCode: String
+  disbursementsRefNo: String
+  isAcceptUndueHospitality: Boolean
+  isAttention: Boolean
+  isBadClient: Boolean
+  disbursementCapacity: Float
+  isDisbursementInclusive: Boolean
+  isFeeCharged: Boolean
+  isIndependenceAffected: Boolean
+  isIndicationsNotEnoughResource: Boolean
+  isLegalOrRegulatoryActions: Boolean
+  isLitigationTeamClient: Boolean
+  isRelationTeamClient: Boolean
+  isPotentialConflicts: Boolean
+  isBenefitConflict: Boolean
+  isReputationAffect: Boolean
+  isResourceRequirements: Boolean
+  isSufficientResources: Boolean
+  isTerminated: Boolean
+  isLocked: Boolean
+  createdByUserEmail: String
+  createdAt: String
+  updatedByUserEmail: String
+  updatedAt: String
+  totalJobFee: Float
+  paymentTerms: String
+  mainMic: String
+  otherMics: String
+  jobFolderName: String
+  exchangeRate: Float
+}
+
+type JobMemberExport {
+  staffCode: String!
+  email: String!
+  hourlyRate: Float!
+  proposedHours: Float!
+  actualHour: Float!
+  jobCode: String!
+  name: String!
+}
+
+type JobMicExport {
+  email: String!
+  isPrimary: Boolean!
+  hourlyRate: Float!
+  proposedHours: Float!
+  allocation: Float!
+  jobCode: String!
+  staffCode: String!
+  name: String!
+}
+
+type RevSummary {
+  invoiceDate: String!
+  invoiceCode: String!
+  jobCode: String!
+  jobType: String!
+  invoiceAmountCurrency: String!
+  invoiceAmount: Float!
+  jobFee: Float!
+  disbursementAmount: Float!
+  vatAmount: Float!
+  staffCode: String!
+  bu: String!
+  staffDistribute: Float!
+  staffDistributeAmount: Float!
+  isCancelled: Boolean!
+}
+
+type NewRevSummary {
+  ac: String!
+  period: String!
+  date: String!
+  reference: String!
+  desc: String!
+  currency: String!
+  transactionAmount: Float!
+  baseAmount: String!
+  transactionToBaseRate: String!
+  reportAmountHKD: String!
+  transactionToReportHKDReportRate: String!
+  t0BU: String!
+  t1MIC: String!
+  t2PJCODE: String!
+  t3STAFF: String!
+  t4REFNO: String!
+  t5CUSTOMER: String!
+  t6PAYEE: String!
+}
+
+type EngagementLetterExport {
+  submissionDate: String!
+  elRefCode: String!
+  micName: String!
+  micCode: String!
+  engagementLetterTitle: String
+  engagementPartyCode: String!
+  engagementPartyName: String!
+  currency: String
+  totalProposedFee: Float
+  purpose: String!
+  createdBy: String
+}
+
+type HrJobList {
+  staffCode: String!
+  jobCode: String!
+  proposedHours: Float!
+  actualHours: Float!
+  staffName: String!
+  jobFolderName: String!
+  jobStartDate: String!
+  jobEndDate: String!
+  micCode: String!
+  micName: String!
+  latestInvoiceDate: String!
+  isFinalBill: String!
+  jobStage: String!
+  jobType: String!
+}
+
+type StaffJobList {
+  code: String!
+  folderName: String!
+  status: JobStatus!
+  micName: String!
+}

@@ -1,0 +1,43 @@
+{
+  "env": {
+    "browser": true,
+    "es2021": true
+  },
+  "extends": ["airbnb-base", "prettier"],
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module"
+  },
+  "plugins": ["import", "@typescript-eslint"],
+  "ignorePatterns": [
+    "prisma/**/*",
+    "src/api/generated/**/*",
+    "src/graphql-definition.ts",
+    "src/**/*spec.ts"
+  ],
+  "rules": {
+    // note you must disable the base rule as it can report incorrect errors
+    "no-unused-vars": "off",
+    "@typescript-eslint/no-unused-vars": ["warn"],
+    "import/prefer-default-export": 0,
+    "import/extensions": "off",
+    "import/no-unresolved": "off",
+    "no-useless-constructor": "warn",
+    "class-methods-use-this": "off",
+    "no-empty-function": "warn",
+    // read doc: https://github.com/typescript-eslint/typescript-eslint/blob/master/packages/eslint-plugin/docs/rules/no-shadow.md#how-to-use
+    "no-shadow": "off",
+    "@typescript-eslint/no-shadow": ["error"],
+    "lines-between-class-members": ["error", "always", { "exceptAfterSingleLine": true }],
+    "no-param-reassign": "off"
+  },
+  "settings": {
+    "import/resolver": {
+      "node": {
+        "extensions": [".js", ".ts"],
+        "moduleDirectory": ["node_modules", "./src"]
+      }
+    }
+  }
+}

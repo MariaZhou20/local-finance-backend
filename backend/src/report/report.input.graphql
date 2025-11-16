@@ -1,0 +1,11 @@
+input CustomGetPMRInput {
+  startDate: DateTime!
+  endDate: DateTime!
+}
+
+input CustomGetProjectProfitabilityReportInput {
+  jobEndDate: DateTime!
+  deptName: String
+  jobTypes: [JobType!]
+  micEmails: [String!]
+}

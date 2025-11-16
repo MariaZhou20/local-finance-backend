@@ -1,0 +1,5 @@
+mutation changeNotificationStatus($ids: [String]!, $status: NotificationStatus!) {
+  changeNotificationStatus(ids: $ids, status: $status) {
+    count
+  }
+}
